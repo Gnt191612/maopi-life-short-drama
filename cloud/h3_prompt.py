@@ -126,15 +126,25 @@ def build(task, mode='i2va', lines=None, speech=False):
     # 画面里出现但不是主角的人（只露背影、肩膀、画面边缘）也要写清是谁：11-27 试片 0260 林晓背影没写进提示词，被画成长发、像女生
     others = [c for c in task.get('others', []) if c not in chars and LOOK_EN.get(c)]
     extras = int(task.get('extras', 0) or 0)   # 白模里的无名路人（visible_cast.py 统计）
-    if others:
-        shot += ' Also in <Picture 1>, partly visible at the edge of the frame: %s; %s the same person, with the same hair and clothing, for the whole shot.' % (
-            '; '.join(LOOK_EN[c] for c in others),
-            'each stays' if len(others) > 1 else ('she stays' if others[0] in ('mom', 'classB') else 'he stays'))
+    # 用写实尾帧的镜头（大运镜）：尾帧里才入画的人也算进来（11-28 s02_01_0221：尾帧里有同学甲，提示词却写「一共 2 人」）
+    uses_end = task.get('move') in ('track', 'arc') and (task.get('cam_motion', 99) >= 15 or task.get('end_frame')) and 'end_cast' in task
+    late = [c for c in task.get('end_cast', []) if uses_end and c not in chars and c not in others and LOOK_EN.get(c)]
+    if uses_end: extras = max(extras, int(task.get('end_extras', 0) or 0))
+    if others:   # 原来一律写「露在画面边缘」，其实常常就坐在画面中间（0221 的陈瑶）→ 只说在首帧里的位置、整段留在原地
+        shot += ' Also in <Picture 1>: %s; %s where <Picture 1> places %s, the same person with the same hair and clothing for the whole shot.' % (
+            '; '.join(LOOK_EN[c] for c in others), 'each stays' if len(others) > 1 else ('she stays' if others[0] in ('mom', 'classB') else 'he stays'),
+            'them' if len(others) > 1 else ('her' if others[0] in ('mom', 'classB') else 'him'))
+    if late:
+        shot += ' As the camera moves, it reveals %s, already in place there.' % '; '.join(LOOK_EN[c] for c in late)
     if extras:
         shot += ' %s in everyday casual clothes stay%s where <Picture 1> places %s.' % (
             'One other college student' if extras == 1 else '%d other college students' % extras, 's' if extras == 1 else '', 'them')
-    if others or extras:
-        shot += ' The shot contains exactly %d people.' % (len(chars) + len(others) + extras)
+    n_all = len(chars) + len(others) + len(late) + extras
+    if n_all > 1:
+        shot += ' The shot contains exactly %d people for its whole length; every other part of the space stays empty.' % n_all
+    elif n_all == 1 and chars:   # 单人镜头原来不写人数，跟拍露出新空间时模型会补室友（11-28 s01_01_1244 宿舍里冒出一个长发的人）
+        shot += ' He is the only person in the shot from beginning to end; the rest of the space stays empty and still.' if chars[0] not in ('mom', 'classB') else \
+                ' She is the only person in the shot from beginning to end; the rest of the space stays empty and still.'
     light = lighting.for_task(task)[1]   # 场景的时间和光线，和首帧（keyframes.py 用 lighting.zh）同一说法（踩坑 70：台灯亮着、窗外白天）
     if light: shot += ' ' + light
     # 运镜会露出首帧外空间的镜头（推/跟/环绕）只加一句「这是什么场景」，不列物体（11-27 s01_01_0411：首帧只有白墙，跟拍到书桌区后模型把一排显示器理解成办公室）
