@@ -79,6 +79,10 @@ def main():
         td = os.path.join(pack, tid); task = json.load(open(os.path.join(td, 'task.json'), encoding='utf-8'))
         if END:   # 写实尾帧（11-28，踩坑 91）：白模最后一帧 end.png → kf/<id>@end.png，人物按最后一帧里实际入画、看得见脸的人
             if os.path.exists(os.path.join(td, 'end.png')): make_kf(td, tid + '@end', end_task(task), 'end.png', os.path.join(OUTK, tid + '@end.png'))
+            for m in task.get('mids', []):   # 分段接缝锚点 kf/<id>@<帧号>.png（11-28 s08_01_0288）
+                mt = end_task(dict(task, end_cast=m['cast'], end_extras=m['extras'], face_visible_end=m['face'], kf_hint_end=task.get('kf_hint_mid', {}).get(str(m['frame']), '')))
+                if os.path.exists(os.path.join(td, 'mid_%04d.png' % m['frame'])):
+                    make_kf(td, '%s@%04d' % (tid, m['frame']), mt, 'mid_%04d.png' % m['frame'], os.path.join(OUTK, '%s@%04d.png' % (tid, m['frame'])))
             continue
         jobs = [(tid, 'first.png', os.path.join(OUTK, tid + '.png'))]
         ap_ = os.path.join(td, 'anchors.json')   # 锚点模式：每个锚点帧（白模 anchor_####.png）也出一张写实图 kf/<id>@####.png（2026-11-25）

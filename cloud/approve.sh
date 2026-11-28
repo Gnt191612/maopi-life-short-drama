@@ -6,8 +6,8 @@
 F=/root/v11_out/kf_ok.txt
 if [ "$1" = "--remove" ]; then
   shift; for x in "$@"; do sed -i -E "s/(^| )$x( |$)/\1\2/g; s/  +/ /g; /^ *$/d" $F; done
-  for x in "$@"; do echo "$x 剩 $(grep -ow -- "$x" $F | wc -l) 条"; done; exit
+  for x in "$@"; do echo "$x 剩 $(tr ' ' '\n' < $F | grep -cx -- "$x") 条"; done; exit
 fi
 [ -n "$(tail -c1 $F)" ] && echo >> $F
-for x in "$@"; do grep -qw -- "$x" $F || echo "$x" >> $F; done
+for x in "$@"; do tr ' ' '\n' < $F | grep -qx -- "$x" || echo "$x" >> $F; done   # 按完整条目比对（grep -w 会把 s08_01_1461@end 当成已有 s08_01_1461，11-28）
 tail -c 200 $F; echo

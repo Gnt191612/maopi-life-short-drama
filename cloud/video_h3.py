@@ -176,6 +176,8 @@ for tid in man['tasks']:
     BIGMOVE = task.get('cam_motion', 99) >= 15 or bool(task.get('end_frame'))   # end_frame：首尾深度差小、中途机位和站位却大变的镜头（s08_01_0288 教室四面墙深度差不多，cam_motion 量不出来）   # 机位几乎不动的镜头不用尾帧：写实首帧和尾帧各自把人画在不同位置，视频中途会跳一下（s01_01_0577 第二版）；它们靠「镜头基本不动」的提示词
     if BIGMOVE and args.approved and args.mode == 'fl' and os.path.exists(os.path.join(td, 'end.png')) and tid + '@end' not in open(args.approved, encoding='utf-8').read().split():
         log('跳过（写实尾帧还没审过）', tid); continue   # 跟拍/环绕镜头没有尾帧会编出新房间（踩坑 91），等尾帧审过再做
+    if BIGMOVE and args.approved and any('%s@%04d' % (tid, m['frame']) not in open(args.approved, encoding='utf-8').read().split() for m in task.get('mids', [])):
+        log('跳过（接缝锚点还没审过）', tid); continue
     if task.get('still_insert'):   # 静物特写（手机屏幕）：用首帧做轻微手持晃动，不走模型（踩坑 95）
         import still_insert; still_insert.make(kf, os.path.join(OUT, tid + '.mp4'), task['n'], (W, H), float(task.get('tremor', 3))); log('完成', tid, '静物特写（首帧手持晃动）'); continue
     n24 = min(task['n'], args.frames) if args.frames else task['n']; t0 = time.time()
@@ -208,6 +210,10 @@ for tid in man['tasks']:
         n = grid(min(MAXF, n24 - s))
         if n > MAXF: n = MAXF - 17
         lastimg = endimg if endimg and s + n >= n24 else None   # 只给最后一段（补到网格的那几帧控制视频是定格的最后一帧，尾帧正好对上）
+        if endimg and s + n < n24:   # 中间段：用这一段最后一帧的写实锚点（make_endframes 的 mids，11-28 s08_01_0288）
+            mk = os.path.join(KF, '%s@%04d.png' % (tid, task['frames'][0] + s + n - 1))
+            if os.path.exists(mk):
+                lastimg = 'h3mid_%s_%02d.png' % (tid, k); ff('-i', mk, '-vf', 'scale=%d:%d:flags=lanczos' % (W, H), os.path.join(INP, lastimg)); log(tid, '段 %d 用接缝锚点' % (k + 1))
         segs = []
         for j, (p, w) in enumerate(ctl):
             seg = 'h3ctl_%s_%d_%02d.mp4' % (tid, j, k)

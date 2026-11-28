@@ -29,6 +29,19 @@ def end_people(seg, f1):
         return out
     return None
 
+MAXF = 262   # 和 video_h3.py 一致
+def grid(n): return max(5, n + (5 - n % 17) % 17)
+def seg_bounds(n24):
+    """video_h3 分段时每段最后一帧的相对帧号（最后一段除外）：分段的长镜头在这些帧也要钉一张写实锚点（11-28 s08_01_0288：
+    447 帧分两段，尾帧只管第二段，第一段没有约束、首帧里又没有林晓，结尾就成了三个人、林晓卷发过胖）"""
+    s, out = 0, []
+    while s < n24 - 1:
+        n = grid(min(MAXF, n24 - s))
+        if n > MAXF: n = MAXF - 17
+        if s + n < n24: out.append(s + n - 1)
+        s += n - 1
+    return out
+
 def cam_motion(td):
     """白模运镜幅度：深度视频首尾两帧的平均差（0～255）。<15 是机位几乎不动的跟拍（video_h3 用 Pika，20 步的运镜优势用不上，11-28 省预算）"""
     import cv2, numpy as np
@@ -48,9 +61,18 @@ def main():
         blend = os.path.join(config.SHOTS, seg + '.blend')
         if not os.path.exists(blend): print('没有片段工程', seg); continue
         tmp = os.path.join(PACK, '_end_' + seg)
-        subprocess.run([config.BLENDER, '-b', blend, '--factory-startup', '-P', os.path.join(ROOT, 'cloud', 'render_first.py'), '--', tmp] + [str(t['frames'][1]) for _, t in jobs],
-                       env=config.blender_env(), capture_output=True)
+        mids = {t['id']: [t['frames'][0] + b for b in seg_bounds(t['n'])] if (t.get('cam_motion', 99) >= 15 or t.get('end_frame')) else [] for _, t in jobs}
+        subprocess.run([config.BLENDER, '-b', blend, '--factory-startup', '-P', os.path.join(ROOT, 'cloud', 'render_first.py'), '--', tmp] +
+                       sorted({str(f) for _, t in jobs for f in [t['frames'][1]] + mids[t['id']]}), env=config.blender_env(), capture_output=True)
         for tj, t in jobs:
+            t['mids'] = []   # 分段接缝锚点：白模 mid_####.png + 那一帧入画/看得见脸的人
+            for f in mids[t['id']]:
+                src = os.path.join(tmp, 'first_%04d.png' % f)
+                if not os.path.exists(src): print('锚点没渲出来', t['id'], f); continue
+                shutil.copy(src, os.path.join(os.path.dirname(tj), 'mid_%04d.png' % f)); mp = end_people(seg, f) or {}
+                t['mids'].append({'frame': f, 'cast': sorted(c for c in mp if not c.startswith('extra')), 'extras': sum(1 for c in mp if c.startswith('extra')),
+                                  'face': sorted(c for c, v in mp.items() if v and not c.startswith('extra'))})
+            if not t['mids']: t.pop('mids')
             src = os.path.join(tmp, 'first_%04d.png' % t['frames'][1])
             if not os.path.exists(src): print('尾帧没渲出来', t['id']); continue
             shutil.copy(src, os.path.join(os.path.dirname(tj), 'end.png'))
@@ -62,7 +84,7 @@ def main():
             t.update(END_FIX.get(t['id'], {})); t['cam_motion'] = cam_motion(os.path.dirname(tj))
             if True:
                 json.dump(t, open(tj, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-            print('END', t['id'], t.get('end_cast'), '脸', t.get('face_visible_end'), flush=True)
+            print('END', t['id'], t.get('end_cast'), '脸', t.get('face_visible_end'), '接缝锚点', [(m['frame'], m['cast']) for m in t.get('mids', [])], flush=True)
         shutil.rmtree(tmp, ignore_errors=True)
 
 if __name__ == '__main__':

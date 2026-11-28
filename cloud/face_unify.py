@@ -7,7 +7,7 @@
 用法：python cloud/face_unify.py <合并后的结果目录（含 real/<任务id>/frame_####.png）> [任务id前缀 ...]
       处理完的帧原地覆盖，并重新编码 real/<任务id>.mp4；已处理的镜头记在 real/<任务id>/.unified，重跑会跳过"""
 import os, sys, json, glob, subprocess, cv2, numpy as np
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT)
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT); sys.path.insert(0, os.path.join(ROOT, 'cloud'))
 import torch   # 先加载 torch 自带的 CUDA/cuDNN 动态库，onnxruntime-gpu 才找得到
 import onnxruntime as ort
 import insightface
@@ -69,10 +69,27 @@ def assign(faces, chars):
         out[i] = c; used_f.add(i); used_c.add(c)
     return out
 
+def heads_from_pose(tk):
+    """没有 export_heads 的 json 时，用白模骨架数据（build/renders/<段>/pose_####.json，每 4 帧一份）的鼻子坐标当头部位置（11-28）"""
+    from visible_cast import ID2CID
+    out = {}; f0, f1 = tk['frames']; last = None
+    for f in range(f0, f1 + 1):
+        p = os.path.join(config.RENDERS, tk['segment'], 'pose_%04d.json' % f)
+        if os.path.exists(p):
+            last = {}
+            for q in json.load(open(p)).get('people', []):
+                kp = q['pose_keypoints_2d']; c = ID2CID.get(q['person_id'])
+                if c and kp[2] > 0: last[c] = (kp[0] / 960, kp[1] / 540, 0)
+        if last is not None: out[str(f)] = last
+    return out or None
+
 def process(tdir, tid, heads=None):
     tj = os.path.join(PACK, tid, 'task.json')
     tk = json.load(open(tj, encoding='utf-8')) if os.path.exists(tj) else {}
-    chars = tk.get('characters', []); bg = tk.get('bg_face')   # bg_face：没配上主角的脸换成这个背景人物（s02_01_0450 视频多画了一个和林晓很像的人，换成同学甲，避免看成两个林晓）
+    # 认人名单：主角 + 画面里的配角 + 尾帧里才入画的人（11-28 用户：多人镜头里的林晓「不是我认识的那个林晓」——
+    # 多人首帧为了不换错人没做换脸，s08_01_0288 的林晓只在 end_cast 里，原来不在名单上，换脸会漏掉他）
+    chars = list(dict.fromkeys(tk.get('characters', []) + tk.get('others', []) + tk.get('end_cast', []))); bg = tk.get('bg_face')
+    if heads is None and tk.get('segment'): heads = heads_from_pose(tk)   # bg_face：没配上主角的脸换成这个背景人物（s02_01_0450 视频多画了一个和林晓很像的人，换成同学甲，避免看成两个林晓）
     if not chars or os.path.exists(os.path.join(tdir, '.unified')): return 0
     frames = sorted(glob.glob(os.path.join(tdir, 'frame_*.png'))); n = 0; prev = {}
     for p in frames:
