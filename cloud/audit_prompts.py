@@ -97,8 +97,8 @@ for r in rows:
     if re.search(r'\bsmil|\bgrin|\blaugh', d) and re.search('失落|难过|愣住|叹气|垮|发白|呆住|脸色难看', acts) and not re.search('苦笑|挤出笑容|笑了|笑出|自嘲', acts):
         add(tid, '情绪', '剧情是负面情绪，描述里却有笑：%s' % ', '.join(re.findall(r'[^,;.]*(?:smil|grin|laugh)[^,;.]*', d))[:120])
     # 13 脸上局部变色（11-28 s08_01_2216「nose turning red」画成小丑红鼻头）：情绪用眼神、动作写，不写某个部位变红/变白
-    if re.search(r'\b(nose|cheeks?|ears?|lips?)\b[^,;.]{0,20}\b(red|pink|purple|white)\b', d):
-        add(tid, '情绪', '描述写了脸上某个部位变色，模型会画成一块颜色：%s' % ', '.join(re.findall(r'[^,;.]*\b(?:nose|cheeks?|ears?|lips?)\b[^,;.]*', d))[:120])
+    if re.search(r'\b(nose|cheeks?|ears?|lips?|eyes?)\b[^,;.]{0,20}\b(red|pink|purple|white)\b', d):
+        add(tid, '情绪', '描述写了脸上某个部位变色，模型会画成一块颜色：%s' % ', '.join(re.findall(r'[^,;.]*\b(?:nose|cheeks?|ears?|lips?|eyes?)\b[^,;.]*', d))[:120])
     # 14 描述里的左右站位和白模不一致（11-29 s07_00_0054：写「左边胖的、右边卷发的」，白模正相反，视频照文字把两人换了位置；首帧改对了也没用）
     pos = POSX.get(tid)
     if pos and len([c for c in pos if c in POSOWN]) >= 2:

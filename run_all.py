@@ -140,7 +140,7 @@ def previs(seg_ids, out_mp4):
         w = load_wav(os.path.join(S.AUD, lid + '.wav')); i = int(st * sr); mix[i:i + len(w)] += w[:max(0, len(mix) - i)]
         if not lid.startswith('X'):
             ass.append('Dialogue: 0,%s,%s,D,%s' % (ts(st), ts(st + S.META[lid]['dur']), sub_text('%s：%s' % S.TEXT[lid])))
-    for st, sid, d in screens:   # 手机屏幕文字（正片由 Remotion 合成到手机上；预演以画面上方黄字示意）
+    for st, sid, d in ([] if REAL_DIR else screens):   # 手机屏幕文字：预演以画面上方黄字示意；写实成片里屏幕上已经是正确文字（cloud/phone_still.py），不再重复（11-29）
         ass.append('Dialogue: 0,%s,%s,P,%s' % (ts(st), ts(st + d), sub_text('【手机】%s：%s' % S.SCREEN[sid], 28)))
     mix += music_bed(beat_t, mix, sr)
     wp = os.path.join(tmp, 'mix.wav')

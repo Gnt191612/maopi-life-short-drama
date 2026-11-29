@@ -39,7 +39,8 @@ try {
     & python cloud\phone_still.py "$Result"   # 手机屏幕特写：写实首帧 + 白模界面合成（11-29，代替逐帧对齐贴字）
     & python cloud\mp4_frames.py "$Result\real"   # 会清掉 postfix 的旧备份 _orig_post（帧已更新）
     & python cloud\seam_fix.py "$Result\real"   # 镜头内跳变修复：开头闪帧、结尾亮度突变、小幅跳切叠化（11-28）
-    & python cloud\postfix_apply.py "$Result\real"   # 手机屏幕/通知文字贴回、回忆镜头调色（cloud/postfix_text.json，11-27）
+    & python cloud\postfix_apply.py "$Result\real"
+    & python cloud\eye_fix.py "$Result\real"   # 眼白画得过红的镜头降饱和（postfix_text.json 的 eye_desat，11-29）   # 手机屏幕/通知文字贴回、回忆镜头调色（cloud/postfix_text.json，11-27）
     if ($WithIntro) {
     Write-Host '[2/4] 片头'
     $gif = Join-Path $Result ("intro_hd{0}.gif" -f $IntroPick)
