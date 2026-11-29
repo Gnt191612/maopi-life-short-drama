@@ -108,13 +108,13 @@ def fix(r, g, prevM=None, bright=False):
     out = (out * (1 - a) + tcol[None, None, :] * a).astype(np.uint8)
     return out, M
 
-def notice_on_real(r, lines, prev=None):
+def notice_on_real(r, lines, prev=None, pct=80):
     """白纸文字直接画在写实帧上（11-27：白模渲染有颗粒，梯度法找不到纸）：画面里最亮、最白的大块 = 纸；
     按纸的外接四边形透视排版，只画在纸露出来的像素上（人挡住的地方自然被遮住）"""
     from PIL import Image, ImageDraw, ImageFont
     h, w = r.shape[:2]
     hsv = cv2.cvtColor(cv2.GaussianBlur(r, (7, 7), 0), cv2.COLOR_BGR2HSV)
-    v = hsv[..., 2]; paper = ((v > max(150, np.percentile(v, 80))) & (hsv[..., 1] < 40)).astype(np.uint8)
+    v = hsv[..., 2]; paper = ((v > max(150, np.percentile(v, pct))) & (hsv[..., 1] < 40)).astype(np.uint8)
     paper = cv2.morphologyEx(paper, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
     n, lab, st, _ = cv2.connectedComponentsWithStats(paper)
     if n < 2: return r, prev

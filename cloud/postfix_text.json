@@ -10,7 +10,8 @@
                   "s09_01_0707",
                   "s10_00_0586"
               ],
-    "notice":  {
+    "notice_baked_note":  "s04_00_0278 的通知文字 11-29 起直接排在首帧上再做手持晃动（cloud/phone_screen_fix.notice_on_real pct=55 + still_insert），不再逐帧找纸（会闪），所以从 notice 挪到 notice_baked",
+    "notice_baked":  {
                    "s04_00_0278":  [
                                        "闭馆通知",
                                        "因设备检修，图书馆",
