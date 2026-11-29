@@ -4,16 +4,16 @@
  1. 开头闪一下：H3 首帧模式第 0 帧是首帧原图，第 1 帧起是模型自己画的，常常跳一下 → 用后一帧盖掉（最多前 2 帧）
  2. 结尾亮度突变：被写实尾帧拉过去时亮度跟着变 → 最后 30 帧按 Lab 亮度渐变过去
  3. seam_fix.json 里人工确认过的小幅跳切 → 跳点前后 6 帧叠化（构图差不多时看起来是平滑过渡）
-用法：python cloud/seam_fix.py <结果目录>/real"""
+用法：python cloud/seam_fix.py <结果目录>/real [镜头id ...]   给了镜头 id 就只处理这些（刷新过帧的镜头；没刷新的再跑会叠加叠化，11-29）"""
 import os, sys, glob, json
 import cv2, numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__)); real = sys.argv[1]
+HERE = os.path.dirname(os.path.abspath(__file__)); real = sys.argv[1]; ONLY = set(sys.argv[2:])
 CFG = json.load(open(os.path.join(HERE, 'seam_fix.json'), encoding='utf-8')) if os.path.exists(os.path.join(HERE, 'seam_fix.json')) else {}
 small = lambda im: cv2.resize(cv2.cvtColor(im, cv2.COLOR_BGR2GRAY), (160, 90)).astype(np.float32)
 done = []
 for d in sorted(glob.glob(os.path.join(real, 's*_*_*'))):
     fs = sorted(glob.glob(os.path.join(d, 'frame_*.png'))); tid = os.path.basename(d)
-    if not os.path.isdir(d) or len(fs) < 12: continue
+    if not os.path.isdir(d) or len(fs) < 12 or (ONLY and tid not in ONLY): continue
     ims = {}; get = lambda i: ims.setdefault(i, cv2.imread(fs[i]))
     g = [small(get(i)) for i in range(min(len(fs), 24))]
     dd = [float(np.abs(g[i + 1] - g[i]).mean()) for i in range(len(g) - 1)]; med = float(np.median(dd[2:])); thr = max(4 * med, med + 6)
