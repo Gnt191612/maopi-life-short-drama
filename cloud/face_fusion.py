@@ -14,7 +14,7 @@ import config
 from insightface.app import FaceAnalysis
 PACK = os.path.join(ROOT, 'dist', 'cloud_pack')
 FF = os.environ.get('V11_FACEFUSION', r'D:\GitHub\facefusion'); FFPY = os.path.join(FF, '.venv', 'Scripts', 'python.exe')
-MODEL = os.environ.get('V11_FF_MODEL', 'hyperswap_1b_256')
+MODEL = os.environ.get('V11_FF_MODEL', 'inswapper_128')
 app = FaceAnalysis(name='buffalo_l', providers=['CPUExecutionProvider'], allowed_modules=['detection']); app.prepare(ctx_id=-1, det_size=(640, 640))   # 只在 9 帧里找人脸，CPU 足够；CUDA 版要多占 3G 提交内存，和 FaceFusion 子进程叠加会撑爆
 
 def canon(c):
@@ -64,7 +64,8 @@ def free_commit_gb():
                     ('ullTotalPhys', 'ullAvailPhys', 'ullTotalPageFile', 'ullAvailPageFile', 'ullTotalVirtual', 'ullAvailVirtual', 'ullAvailExtendedVirtual')]
     m = MS(); m.dwLength = ctypes.sizeof(MS); ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m)); return m.ullAvailPageFile / 2 ** 30
 
-def run_ff(src, tgt, out, k, pos):
+NO_OCCLUSION = {'s01_01_0758'}
+def run_ff(src, tgt, out, k, pos, single=False, tid=''):
     import time
     for i in range(60):   # 提交内存不足 5G 就等（11-28：耗尽后整个系统起不来新进程）；等 30 分钟还不够就报失败，留给云端做
         if free_commit_gb() >= 5: break
@@ -74,10 +75,14 @@ def run_ff(src, tgt, out, k, pos):
         print('  内存一直不够，跳过', flush=True); return False
     nv = glob.glob(os.path.join(FF, '.venv', 'Lib', 'site-packages', 'nvidia', '*', 'bin'))   # pip 装的 CUDA/cuDNN 运行库（onnxruntime-gpu[cuda,cudnn]）
     env = dict(os.environ); env['PATH'] = os.pathsep.join([os.path.dirname(config.FFMPEG)] + nv + [env.get('PATH', '')])
+    # 11-29 用户：换脸不像、脸在飘/抽动。对比（s01_01_0348 和标准脸相似度）：hyperswap_1b 0.55 → inswapper_128 + 512 像素 + 修复 80 为 0.81
+    # 飘/抽动：参考脸模式在转头时判断「不是同一人」就跳过，同一镜头里换上/没换上来回跳 → 单人镜头改 one（每帧都换最大的脸），多人镜头放宽参考距离
+    sel = ['--face-selector-mode', 'one'] if single else ['--face-selector-mode', 'reference', '--face-selector-order', 'left-right',
+           '--reference-frame-number', str(k), '--reference-face-position', str(pos), '--reference-face-distance', '0.85']
+    mask = ['box'] if tid in NO_OCCLUSION else ['box', 'occlusion']   # 嘴上糊了东西的镜头：不保护遮挡物，干净的脸盖过去（s01_01_0758 牙膏）
     cmd = [FFPY, os.path.join(FF, 'facefusion.py'), 'headless-run', '--source-paths', src, '--target-path', tgt, '--output-path', out,
-           '--processors', 'face_swapper', 'face_enhancer', '--face-swapper-model', MODEL, '--face-enhancer-blend', '60',
-           '--face-selector-mode', 'reference', '--face-selector-order', 'left-right', '--reference-frame-number', str(k), '--reference-face-position', str(pos),
-           '--face-mask-types', 'box', 'occlusion', '--execution-providers', 'cuda', '--output-video-quality', '92',
+           '--processors', 'face_swapper', 'face_enhancer', '--face-swapper-model', MODEL, '--face-swapper-pixel-boost', '512x512', '--face-enhancer-blend', '80',
+           '--face-detector-score', '0.35'] + sel + ['--face-mask-types'] + mask + ['--execution-providers', 'cuda', '--output-video-quality', '92',
            '--execution-thread-count', '2', '--video-memory-strategy', 'strict']   # 省内存：11-28 默认设置跑全片时把本机提交内存耗尽（「页面文件太小」，连 PowerShell 都起不来）
     r = subprocess.run(cmd, cwd=FF, env=env, capture_output=True, text=True, encoding='utf-8', errors='replace')
     if r.returncode != 0 or not os.path.exists(out): print('  FaceFusion 失败', r.stdout[-600:], r.stderr[-600:], flush=True); return False
@@ -97,7 +102,7 @@ def process(real, tid):
     os.makedirs(os.path.dirname(bk), exist_ok=True); shutil.copy(mp4, bk); cur = bk; done, fail = [], []
     for j, (pos, c) in enumerate(todo):
         out = os.path.join(real, '_pre_ff', '%s_%d_%s.mp4' % (tid, j, c))
-        if run_ff(canon(c), cur, out, k, pos): cur = out; done.append('%s(左起第%d张)' % (c, pos + 1))
+        if run_ff(canon(c), cur, out, k, pos, single=len(todo) == 1 and len(chars) == 1, tid=tid): cur = out; done.append('%s(左起第%d张)' % (c, pos + 1))
         else: fail.append(c)
     if not done: os.remove(bk); return '失败，原片不动：%s' % ', '.join(fail)   # 失败不留备份，下次重跑
     shutil.copy(cur, mp4)
