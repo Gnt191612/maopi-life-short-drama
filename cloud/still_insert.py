@@ -17,9 +17,12 @@ def make_seq(base_of, out, n, res=(1344, 768), tremor=3.0, seed=7):
     rng = np.random.default_rng(seed)
     def smooth(k):   # 低频随机游走（手持的慢漂移），k 帧一个控制点再插值
         pts = rng.normal(0, 1, n // k + 3); return np.interp(np.arange(n) / k, np.arange(len(pts)), pts)
-    dx, dy, rot = smooth(36) * 4, smooth(40) * 3, smooth(48) * 0.25
-    t = np.linspace(0, 1, n); shake = tremor * np.clip((t - 0.5) / 0.5, 0, 1)   # 后半段手越来越抖
-    tx, ty = rng.normal(0, 1, n) * shake, rng.normal(0, 1, n) * shake
+    dx, dy, rot = smooth(48) * 2.5, smooth(56) * 2, smooth(64) * 0.15
+    t = np.linspace(0, 1, n)
+    # 11-29 用户：「展现手机的时候手和手机为什么都一直在抖动？」——原来每帧加独立随机位移（白噪声）模拟手抖，看起来是高频颤动。
+    # 改成只有缓慢漂移；tremor 参数只放大一点后半段的慢漂移，不再逐帧乱跳
+    shake = 1 + 0.15 * tremor * np.clip((t - 0.5) / 0.5, 0, 1)
+    tx, ty = dx * (shake - 1), dy * (shake - 1)
     tmp = tempfile.mkdtemp()
     for i in range(n):
         s = 1.04 + 0.03 * t[i]   # 留边防黑边 + 缓慢推近
