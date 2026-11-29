@@ -277,5 +277,6 @@ for _t in ('s08_01_0288', 's08_01_1461', 's08_01_2274'):   # 深度首尾差小�
     EXTRA.setdefault(_t, {}).update(end_frame=True)
 EXTRA.setdefault('s04_00_0001', {}).update(kf_hint_mid={'245': '这是真实拍摄的大学图书馆门口照片：体型偏胖、穿深灰色开襟连帽卫衣和牛仔裤的林晓背对镜头站在紧闭的玻璃门前，门上贴着一张白纸通知。左边是一棵真实的银杏树，金黄的叶子层次自然、树干粗糙，后面是真实的教学楼和蓝天白云。画面里只有他一个人。'}, kf_start_end=2)   # 接缝锚点第一版：左边的树是白模的卡通黄色团块
 EN['s08_01_2216'] = 'close-up, the same chubby young man looks down, holding back tears, his eyes glistening, takes a deep breath and grips the hem of his hoodie'   # 11-28：原描述「nose turning red」被画成小丑一样的红鼻头
+EXTRA.setdefault('s01_01_0054', {}).update(kf_hint='画面里只有林晓一个人，侧身站着低头看手机。他身后是同一间四人宿舍：深灰色金属的上床下桌床架，床都在上铺，下面是浅木色书桌和书架；浅灰白色墙面、浅灰地砖，清晨柔和的自然光，和宿舍其他镜头一样不太亮。')   # 11-28 用户：背景一眼不对——白模身后只有白墙，首帧编出贴地矮床和整面奶白柜子，亮度也偏高
 # 11-28：pose 1.0 / depth 0.6 试过，没用（镜头照样推成大通铺、多出三个陈瑶），改用写实尾帧（踩坑 91），强度回默认
 EXTRA.setdefault('s01_01_0577', {}).update(kf_hint_end='这是真实的四人间大学宿舍，画面里只有一个人：后排书桌前坐着戴圆框眼镜、穿白衬衫的清瘦男生陈瑶，在看书。前面的过道是空的。')

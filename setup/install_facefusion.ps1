@@ -1,4 +1,4 @@
-# 安装 FaceFusion（合成阶段统一五官用，cloud/face_fusion.py 调用；11-28 起替代自制的 face_unify.py）
+﻿# 安装 FaceFusion（合成阶段统一五官用，cloud/face_fusion.py 调用；11-28 起替代自制的 face_unify.py）
 # 项目：https://github.com/facefusion/facefusion （OpenRAIL-AS 许可：禁止冒充、欺骗等滥用；本片用于统一虚构角色的长相）
 # 装到 D:\GitHub\facefusion（或用参数 -Dir 指定，并设环境变量 V11_FACEFUSION），独立虚拟环境，不影响项目自己的 Python 环境。
 # 显卡驱动需支持 CUDA 12（onnxruntime-gpu 1.24.4，CUDA/cuDNN 运行库随 pip 包一起装，不用另装 CUDA）。

@@ -15,7 +15,7 @@ from insightface.app import FaceAnalysis
 PACK = os.path.join(ROOT, 'dist', 'cloud_pack')
 FF = os.environ.get('V11_FACEFUSION', r'D:\GitHub\facefusion'); FFPY = os.path.join(FF, '.venv', 'Scripts', 'python.exe')
 MODEL = os.environ.get('V11_FF_MODEL', 'hyperswap_1b_256')
-app = FaceAnalysis(name='buffalo_l', providers=['CUDAExecutionProvider', 'CPUExecutionProvider'], allowed_modules=['detection']); app.prepare(ctx_id=0, det_size=(640, 640))
+app = FaceAnalysis(name='buffalo_l', providers=['CPUExecutionProvider'], allowed_modules=['detection']); app.prepare(ctx_id=-1, det_size=(640, 640))   # 只在 9 帧里找人脸，CPU 足够；CUDA 版要多占 3G 提交内存，和 FaceFusion 子进程叠加会撑爆
 
 def canon(c):
     for n in ('canonface_%s.jpg' % c, 'canon_%s.jpg' % c):
@@ -62,7 +62,8 @@ def run_ff(src, tgt, out, k, pos):
     cmd = [FFPY, os.path.join(FF, 'facefusion.py'), 'headless-run', '--source-paths', src, '--target-path', tgt, '--output-path', out,
            '--processors', 'face_swapper', 'face_enhancer', '--face-swapper-model', MODEL, '--face-enhancer-blend', '60',
            '--face-selector-mode', 'reference', '--face-selector-order', 'left-right', '--reference-frame-number', str(k), '--reference-face-position', str(pos),
-           '--face-mask-types', 'box', 'occlusion', '--execution-providers', 'cuda', '--output-video-quality', '92']
+           '--face-mask-types', 'box', 'occlusion', '--execution-providers', 'cuda', '--output-video-quality', '92',
+           '--execution-thread-count', '2', '--video-memory-strategy', 'strict']   # 省内存：11-28 默认设置跑全片时把本机提交内存耗尽（「页面文件太小」，连 PowerShell 都起不来）
     r = subprocess.run(cmd, cwd=FF, env=env, capture_output=True, text=True, encoding='utf-8', errors='replace')
     if r.returncode != 0 or not os.path.exists(out): print('  FaceFusion 失败', r.stdout[-600:], r.stderr[-600:], flush=True); return False
     return True

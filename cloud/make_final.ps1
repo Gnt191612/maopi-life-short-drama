@@ -28,8 +28,11 @@ try {
     # 先用 pulled_fun 里的原片覆盖结果目录（以前取回时跑过自制 face_unify，再换会叠两层），再逐镜头换脸，最后拆帧
     $orig = Join-Path $Root 'build\cloud_out\pulled_fun'
     if (Test-Path $orig) {
-        Get-ChildItem "$Result\real" -Filter 's*_*_*.mp4' | ForEach-Object { $o = Join-Path $orig $_.Name; if (Test-Path $o) { Copy-Item $o $_.FullName -Force } }
-        Remove-Item -Recurse -Force "$Result\real\_pre_ff" -ErrorAction SilentlyContinue
+        # 已换过脸且原片没变的镜头跳过（_pre_ff 里的备份 = 当时的原片；11-28 起审过一批就先在本地换一批，cloud/face_fusion_ok.ps1）
+        Get-ChildItem "$Result\real" -Filter 's*_*_*.mp4' | ForEach-Object {
+            $o = Join-Path $orig $_.Name; $b = Join-Path "$Result\real\_pre_ff" $_.Name
+            if ((Test-Path $o) -and -not ((Test-Path $b) -and (Get-Item $b).Length -eq (Get-Item $o).Length)) { Copy-Item $o $_.FullName -Force; Remove-Item $b -ErrorAction SilentlyContinue }
+        }
     }
     & python cloud\face_fusion.py "$Result"
     & python cloud\mp4_frames.py "$Result\real"   # 会清掉 postfix 的旧备份 _orig_post（帧已更新）
