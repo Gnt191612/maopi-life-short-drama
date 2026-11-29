@@ -2,8 +2,8 @@
 """全片提示词自动审查（11-27，用户要求「对全篇提示词做细致全面的检查，保证符合现实和剧情」）。
 先跑 cloud/export_prompts.py，再跑本脚本：python cloud/audit_prompts.py → build/review/prompts/审查报告.md
 自动查能查的矛盾，人工再按报告逐条看剧情和白模画面。每条规则都来自踩过的坑（见注释）。"""
-import os, sys, json, re
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, 'cloud'))
+import os, sys, json, re, glob
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, 'cloud')); sys.path.insert(0, ROOT)
 import looks, lighting
 from h3_prompt import NAME2CID
 P = os.path.join(ROOT, 'build', 'review', 'prompts')
@@ -24,6 +24,22 @@ CLOTH = {   # 和人物库定稿冲突的衣着词（踩坑：林晓黑外套、
 NEG = r"\b(no|not|without|never|don't|doesn't|isn't|nobody|none)\b"
 WORDNUM = {'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6}
 
+def _posx():
+    """白模第一帧（最近的一份骨架）里各角色鼻子的横坐标（0～1），供站位核对"""
+    import config
+    from visible_cast import ID2CID
+    out = {}
+    for tp in glob.glob(os.path.join(ROOT, 'dist', 'cloud_pack', 's*_*_*', 'task.json')):
+        t = json.load(open(tp, encoding='utf-8'))
+        for f in range(t['frames'][0], t['frames'][0] + 8):
+            p = os.path.join(config.RENDERS, t['segment'], 'pose_%04d.json' % f)
+            if os.path.exists(p):
+                out[t['id']] = {ID2CID[q['person_id']]: q['pose_keypoints_2d'][0] / 960 for q in json.load(open(p)).get('people', [])
+                                if ID2CID.get(q['person_id']) and q['pose_keypoints_2d'][2] > 0}
+                break
+    return out
+POSX = _posx()
+POSOWN = {'chen': r'glasses|slim young man|white shirt', 'lin': r'chubby|hoodie', 'zhou': r'curly|olive|thin (?:young man|one)'}
 issues = {}
 def add(tid, kind, msg): issues.setdefault(tid, []).append((kind, msg))
 
@@ -83,6 +99,13 @@ for r in rows:
     # 13 脸上局部变色（11-28 s08_01_2216「nose turning red」画成小丑红鼻头）：情绪用眼神、动作写，不写某个部位变红/变白
     if re.search(r'\b(nose|cheeks?|ears?|lips?)\b[^,;.]{0,20}\b(red|pink|purple|white)\b', d):
         add(tid, '情绪', '描述写了脸上某个部位变色，模型会画成一块颜色：%s' % ', '.join(re.findall(r'[^,;.]*\b(?:nose|cheeks?|ears?|lips?)\b[^,;.]*', d))[:120])
+    # 14 描述里的左右站位和白模不一致（11-29 s07_00_0054：写「左边胖的、右边卷发的」，白模正相反，视频照文字把两人换了位置；首帧改对了也没用）
+    pos = POSX.get(tid)
+    if pos and len([c for c in pos if c in POSOWN]) >= 2:
+        for side, c in [(sd, cc) for sd in ('left', 'right') for m in re.finditer(r'\b(?:on|at) the ' + sd + r'\b(.{0,90}?)(?=,? (?:in the middle|on the|at the)|[;:]|$)', d) for cc in POSOWN if re.search(POSOWN[cc], m.group(1))]:
+            others_x = [x for o, x in pos.items() if o != c and o in POSOWN]
+            if c in pos and others_x and ((side == 'left' and pos[c] > min(others_x)) or (side == 'right' and pos[c] < max(others_x))):
+                add(tid, '站位', '描述说 %s 在%s，白模第一帧里他在%s' % (looks.NAME.get(c, c), '左边' if side == 'left' else '右边', '右边' if side == 'left' else '左边'))
     # 8 kf_hint 也查一遍时间
     kh = r.get('kf_prefix_zh', '')
     if st in DAY and re.search('夜|黄昏|傍晚|天黑', kh.replace(lighting.zh(st), '')): add(tid, '时间', '首帧提示（kf_hint）在白天场景里写了夜晚/黄昏')
