@@ -4,7 +4,7 @@
 #   3) 正片：run_all --previs-only --real=（写实画面 + 配音 + 字幕 + 配乐，缺的帧用白模补）
 #   4) 片头 + 正片 → build\final\毛坯人生，精装朋友圈_成片.mp4
 # 用法：powershell -ExecutionPolicy Bypass -File cloud\make_final.ps1 -Result build\cloud_out\final_<时间> [-IntroPick 1]
-param([Parameter(Mandatory = $true)][string[]]$Result, [int]$IntroPick = 1)
+param([Parameter(Mandatory = $true)][string[]]$Result, [int]$IntroPick = 1, [switch]$WithIntro)   # 11-29 用户：Claude 娘讲解片头先不要合入成片，默认不接；要接时加 -WithIntro
 # 多实例并行时 -Result 传多个目录（逗号隔开），先合并成一个
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path $PSScriptRoot -Parent; Push-Location $Root
@@ -38,6 +38,7 @@ try {
     & python cloud\mp4_frames.py "$Result\real"   # 会清掉 postfix 的旧备份 _orig_post（帧已更新）
     & python cloud\seam_fix.py "$Result\real"   # 镜头内跳变修复：开头闪帧、结尾亮度突变、小幅跳切叠化（11-28）
     & python cloud\postfix_apply.py "$Result\real"   # 手机屏幕/通知文字贴回、回忆镜头调色（cloud/postfix_text.json，11-27）
+    if ($WithIntro) {
     Write-Host '[2/4] 片头'
     $gif = Join-Path $Result ("intro_hd{0}.gif" -f $IntroPick)
     if (Test-Path $gif) {
@@ -49,12 +50,14 @@ try {
     } else { Write-Host '    没有高清片头素材，沿用 intro_talk2' }
     Remove-Item build\intro\frames -Recurse -Force -ErrorAction SilentlyContinue
     & python blender\intro_compose.py
+    } else { Write-Host '[2/4] 片头：跳过（用户要求先不合入，-WithIntro 才接）' }
     Write-Host '[3/4] 正片（写实画面 + 配音字幕配乐）'
     $env:V11_PREVIEW = '1'      # 白模补位帧来自预览画质渲染目录（与打包时一致）
 & python cloud\realign.py "$Result"   # 节奏调整过的片段按最新时间轴重对齐（第一次只建快照）
         & python run_all.py --previs-only "--real=$Result\real"
     Write-Host '[4/4] 片头 + 正片'
     $film = 'build\final\v11_previs_full.mp4'; $out = 'build\final\毛坯人生，精装朋友圈_成片.mp4'
+    if (-not $WithIntro) { & $FF -v error -y -i $film -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k $out; Write-Host "成片（不含片头）：$out"; return }
     & $FF -v error -y -i build\intro\intro.mp4 -i $film -filter_complex "[0:v]scale=1920:1080,setsar=1,fps=24[v0];[1:v]scale=1920:1080,setsar=1,fps=24[v1];[0:a]aresample=48000,aformat=channel_layouts=stereo[a0];[1:a]aresample=48000,aformat=channel_layouts=stereo[a1];[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a]" -map "[v]" -map "[a]" -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k $out
     Write-Host "成片：$out"
 } finally { Pop-Location }
