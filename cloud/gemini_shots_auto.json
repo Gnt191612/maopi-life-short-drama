@@ -1,0 +1,775 @@
+{
+ "s01_01_0001": {
+  "n": 53,
+  "sec": 2.21,
+  "t": "0:02.5",
+  "chars": [
+   "lin"
+  ],
+  "move": "hand",
+  "cam": null,
+  "end": false,
+  "segs": [
+   [
+    0,
+    52
+   ]
+  ],
+  "cues": [],
+  "prompt": "close-up on the top bunk: a smartphone beside the sleeping chubby young man lights up again and again with notifications; he lies asleep in a dark grey T-shirt, frowns and stirs a little. Background: a real Chinese university four-person dorm room in the morning: loft beds above wooden desks, metal ladders, clothes hanging on the bed rails, books and a water bottle on the desks, soft morning sunlight through the window and curtains. subtle handheld close-up camera. photorealistic live-action film, shot on cinema camera, natural lighting, realistic skin texture, Chinese university campus, contemporary, 2020s, everyday clothing",
+  "prev": "s01_00_0001",
+  "next": "s01_01_0054",
+  "face_visible": [],
+  "extras": 0,
+  "set": "dorm_am",
+  "beats": [
+   "s01_01"
+  ]
+ },
+ "s01_01_0054": {
+  "n": 120,
+  "sec": 5.0,
+  "t": "0:04.7",
+  "chars": [
+   "lin"
+  ],
+  "move": "hand",
+  "cam": null,
+  "end": false,
+  "segs": [
+   [
+    0,
+    59
+   ],
+   [
+    60,
+    119
+   ]
+  ],
+  "cues": [
+   [
+    68,
+    "A02",
+    "林晓",
+    "漂亮，点赞破百了。",
+    "刚睡醒，压低声音，忍不住得意地偷笑"
+   ]
+  ],
+  "prompt": "medium close-up beside the top bunk bed: the chubby young man in the dark grey hoodie, half awake, reaches out for the glowing phone beside him and brings it to his face, squints at the screen, then his eyes light up, he grins smugly, speaks softly and swipes up with his thumb. Background: a real Chinese university four-person dorm room in the morning: loft beds above wooden desks, metal ladders, clothes hanging on the bed rails, books and a water bottle on the desks, soft morning sunlight through the window and curtains. subtle handheld close-up camera. photorealistic live-action film, shot on cinema camera, natural lighting, realistic skin texture, Chinese university campus, contemporary, 2020s, everyday clothing",
+  "prev": "s01_01_0001",
+  "next": "s01_01_0174",
+  "face_visible": [
+   "lin"
+  ],
+  "extras": 0,
+  "set": "dorm_am",
+  "beats": [
+   "s01_02",
+   "s01_03"
+  ]
+ },
+ "s01_01_0676": {
+  "n": 82,
+  "sec": 3.42,
+  "t": "0:30.6",
+  "chars": [
+   "lin"
+  ],
+  "move": "push",
+  "cam": null,
+  "end": false,
+  "segs": [
+   [
+    0,
+    81
+   ]
+  ],
+  "cues": [],
+  "prompt": "medium shot by the wall near the dorm door: the chubby young man in the dark grey hoodie brushes his teeth fast, foam in his mouth, his other hand fixing his messy hair. Background: a real Chinese university four-person dorm room in the morning: loft beds above wooden desks, metal ladders, clothes hanging on the bed rails, books and a water bottle on the desks, soft morning sunlight through the window and curtains. slow cinematic push-in camera. photorealistic live-action film, shot on cinema camera, natural lighting, realistic skin texture, Chinese university campus, contemporary, 2020s, everyday clothing",
+  "prev": "s01_01_0577",
+  "next": "s01_01_0758",
+  "face_visible": [
+   "lin"
+  ],
+  "extras": 0,
+  "set": "dorm_am",
+  "beats": [
+   "s01_09"
+  ]
+ },
+ "s02_01_0606": {
+  "n": 95,
+  "sec": 3.96,
+  "t": "1:34.2",
+  "chars": [
+   "lin"
+  ],
+  "move": "track",
+  "cam": 22.0,
+  "end": true,
+  "segs": [
+   [
+    0,
+    94
+   ]
+  ],
+  "cues": [
+   [
+    8,
+    "A07",
+    "林晓",
+    "嗯……稍微有点乱，把纸抽拿走。",
+    "小声嘀咕，专注挑剔"
+   ]
+  ],
+  "prompt": "medium close-up, the same young man sits low beside the table, frowning; he takes out his phone and holds it up to frame the desk, his face clearly visible. Background: inside a bright modern Chinese university library reading room: long wooden tables with desk lamps, tall bookshelves full of books, large windows with daylight, quiet study atmosphere. smooth tracking camera following the movement. photorealistic live-action film, shot on cinema camera, natural lighting, realistic skin texture, Chinese university campus, contemporary, 2020s, everyday clothing",
+  "prev": "s02_01_0539",
+  "next": "s02_01_0701",
+  "face_visible": [
+   "lin"
+  ],
+  "extras": 0,
+  "set": "lib",
+  "beats": [
+   "s02_07"
+  ]
+ },
+ "s02_01_0852": {
+  "n": 169,
+  "sec": 7.04,
+  "t": "1:44.5",
+  "chars": [
+   "lin"
+  ],
+  "move": "hand",
+  "cam": null,
+  "end": false,
+  "segs": [
+   [
+    0,
+    168
+   ]
+  ],
+  "cues": [
+   [
+    8,
+    "L01",
+    "林晓",
+    "那不是周明远学长吗？大二朋友圈天天几百个赞那个，怎么后来一条都不发了？",
+    "压低声音，好奇地问"
+   ]
+  ],
+  "prompt": "close-up of the chubby young man in the dark grey hoodie with his round face: he crouches down at the library table and whispers curiously toward someone just outside the left edge of the frame, tilting his chin toward the corner; the left foreground is the wooden table edge. Background: inside a bright modern Chinese university library reading room: long wooden tables with desk lamps, tall bookshelves full of books, large windows with daylight, quiet study atmosphere. subtle handheld close-up camera. photorealistic live-action film, shot on cinema camera, natural lighting, realistic skin texture, Chinese university campus, contemporary, 2020s, everyday clothing",
+  "prev": "s02_01_0790",
+  "next": "s02_01_1021",
+  "face_visible": [
+   "lin"
+  ],
+  "extras": 0,
+  "set": "lib",
+  "beats": [
+   "s02_08c"
+  ]
+ },
+ "s02_01_1116": {
+  "n": 86,
+  "sec": 3.58,
+  "t": "1:55.5",
+  "chars": [
+   "lin"
+  ],
+  "move": "hand",
+  "cam": null,
+  "end": false,
+  "segs": [
+   [
+    0,
+    85
+   ]
+  ],
+  "cues": [],
+  "prompt": "medium close-up, the chubby young man in the dark grey open zip hoodie over a dark grey T-shirt sits at the library table with the open book; his phone beside the book lights up, he grabs it, unlocks it and smiles, puts it down, and two seconds later picks it up again to refresh. Background: inside a bright modern Chinese university library reading room: long wooden tables with desk lamps, tall bookshelves full of books, large windows with daylight, quiet study atmosphere. subtle handheld close-up camera. photorealistic live-action film, shot on cinema camera, natural lighting, realistic skin texture, Chinese university campus, contemporary, 2020s, everyday clothing",
+  "prev": "s02_01_1021",
+  "next": "s03_00_0001",
+  "face_visible": [
+   "lin"
+  ],
+  "extras": 0,
+  "set": "lib",
+  "beats": [
+   "s02_09"
+  ]
+ },
+ "s03_02_0001": {
+  "n": 250,
+  "sec": 10.42,
+  "t": "2:15.5",
+  "chars": [
+   "mom"
+  ],
+  "move": "hand",
+  "cam": null,
+  "end": false,
+  "segs": [
+   [
+    0,
+    177
+   ],
+   [
+    178,
+    249
+   ]
+  ],
+  "cues": [
+   [
+    8,
+    "A12",
+    "林母",
+    "晓晓啊，你小姨天天刷到你朋友圈，说你泡图书馆、生活又精致，让我们多跟你学学呢。",
+    "慈爱热情，絮絮叨叨，很高兴"
+   ],
+   [
+    186,
+    "A13",
+    "林母",
+    "对了，期末成绩出来了没？",
+    "随口关心地问"
+   ]
+  ],
+  "prompt": "medium close-up of the mother with short wavy black hair in a black V-neck top, at home, holding her phone up in both hands for a video call; she looks up at the screen and smiles warmly, talking happily, leaning toward the screen. Background: a modest Chinese family apartment living room in the daytime: sofa, tea table, TV cabinet, family photos, potted plants, daylight from the balcony. subtle handheld close-up camera. photorealistic live-action film, shot on cinema camera, natural lighting, realistic skin texture, Chinese university campus, contemporary, 2020s, everyday clothing",
+  "prev": "s03_01_0244",
+  "next": "s03_03_0001",
+  "face_visible": [
+   "mom"
+  ],
+  "extras": 0,
+  "set": "home",
+  "beats": [
+   "s03_05",
+   "s03_06"
+  ]
+ },
+ "s04_00_0362": {
+  "n": 119,
+  "sec": 4.96,
+  "t": "2:50.8",
+  "chars": [
+   "lin"
+  ],
+  "move": "track",
+  "cam": 17.5,
+  "end": true,
+  "segs": [
+   [
+    0,
+    118
+   ]
+  ],
+  "cues": [],
+  "prompt": "medium shot at the closed glass doors of the library: the chubby young man in the dark grey hoodie sighs, turns away, walks to the stone steps and sits down, taking out his phone. Background: the entrance hall of a Chinese university library: glass doors, a security gate, notice boards, daylight from outside. smooth tracking camera following the movement. photorealistic live-action film, shot on cinema camera, natural lighting, realistic skin texture, Chinese university campus, contemporary, 2020s, everyday clothing",
+  "prev": "s04_00_0321",
+  "next": "s04_00_0481",
+  "face_visible": [],
+  "extras": 0,
+  "set": "libdoor",
+  "beats": [
+   "s04_04"
+  ]
+ },
+ "s04_00_0589": {
+  "n": 99,
+  "sec": 4.12,
+  "t": "3:00.3",
+  "chars": [
+   "lin"
+  ],
+  "move": "hand",
+  "cam": null,
+  "end": false,
+  "segs": [
+   [
+    0,
+    98
+   ]
+  ],
+  "cues": [
+   [
+    8,
+    "B03",
+    "林晓",
+    "周末图书馆沉浸式学习八小时，充实！",
+    "一边打字一边小声念，带点心虚的轻快"
+   ]
+  ],
+  "prompt": "close-up, the same young man on the steps typing on his phone, face and mouth clearly visible, looking a little guilty. Background: the entrance hall of a Chinese university library: glass doors, a security gate, notice boards, daylight from outside. subtle handheld close-up camera. photorealistic live-action film, shot on cinema camera, natural lighting, realistic skin texture, Chinese university campus, contemporary, 2020s, everyday clothing",
+  "prev": "s04_00_0481",
+  "next": "s05_00_0001",
+  "face_visible": [
+   "lin"
+  ],
+  "extras": 0,
+  "set": "libdoor",
+  "beats": [
+   "s04_06"
+  ]
+ },
+ "s05_01_0001": {
+  "n": 67,
+  "sec": 2.79,
+  "t": "3:06.6",
+  "chars": [
+   "lin"
+  ],
+  "move": "push",
+  "cam": null,
+  "end": false,
+  "segs": [
+   [
+    0,
+    66
+   ]
+  ],
+  "cues": [],
+  "prompt": "medium shot, the chubby young man in the dark grey hoodie stands beside a canteen table, both hands holding his phone in front of him, looking down at the screen and scrolling with his thumb; another student stands behind him in the queue. Background: inside a busy Chinese university canteen: rows of tables and stools, food counters with steaming dishes in the background, students eating, fluorescent and window light. slow cinematic push-in camera. photorealistic live-action film, shot on cinema camera, natural lighting, realistic skin texture, Chinese university campus, contemporary, 2020s, everyday clothing",
+  "prev": "s05_00_0001",
+  "next": "s05_01_0068",
+  "face_visible": [
+   "lin",
+   "zhou"
+  ],
+  "extras": 1,
+  "set": "canteen",
+  "beats": [
+   "s05_01"
+  ]
+ },
+ "s05_01_0727": {
+  "n": 226,
+  "sec": 9.42,
+  "t": "3:36.9",
+  "chars": [
+   "lin"
+  ],
+  "move": "track",
+  "cam": 69.3,
+  "end": true,
+  "segs": [
+   [
+    0,
+    225
+   ]
+  ],
+  "cues": [],
+  "prompt": "wide shot of a large canteen hall with rows of tables and red stools: the chubby young man in the dark grey hoodie, standing with the other students, turns away and walks quickly toward the far end of the hall with his head down, getting smaller in the frame; the other students stay where they are; the camera stays wide. Background: inside a busy Chinese university canteen: rows of tables and stools, food counters with steaming dishes in the background, students eating, fluorescent and window light. smooth tracking camera following the movement. photorealistic live-action film, shot on cinema camera, natural lighting, realistic skin texture, Chinese university campus, contemporary, 2020s, everyday clothing",
+  "prev": "s05_01_0674",
+  "next": "s06_00_0001",
+  "face_visible": [
+   "classB",
+   "lin",
+   "zhou"
+  ],
+  "extras": 0,
+  "set": "canteen",
+  "beats": [
+   "s05_06"
+  ]
+ },
+ "s06_01_0178": {
+  "n": 82,
+  "sec": 3.42,
+  "t": "3:55.9",
+  "chars": [
+   "chen",
+   "lin"
+  ],
+  "move": "track",
+  "cam": 11.7,
+  "end": true,
+  "segs": [
+   [
+    0,
+    81
+   ]
+  ],
+  "cues": [],
+  "prompt": "high-angle shot inside a dorm room, exactly two people: the chubby young man in the dark grey hoodie sits slumped over the far desk under the loft bed; the slim young man with glasses in a white shirt, in the foreground, walks over to that desk and stands beside him with his back to the camera, quietly placing a glass of water; the white shirt stays white, warm desk lamp light. Background: a Chinese university dorm room at dusk: loft beds above desks, the room lit by one warm desk lamp, orange evening sky outside the window. smooth tracking camera following the movement. photorealistic live-action film, shot on cinema camera, natural lighting, realistic skin texture, Chinese university campus, contemporary, 2020s, everyday clothing",
+  "prev": "s06_01_0063",
+  "next": "s06_01_0260",
+  "face_visible": [
+   "chen"
+  ],
+  "extras": 0,
+  "set": "dorm_dusk",
+  "beats": [
+   "s06_03"
+  ]
+ },
+ "s06_01_0446": {
+  "n": 180,
+  "sec": 7.5,
+  "t": "4:07.0",
+  "chars": [
+   "lin"
+  ],
+  "move": "hand",
+  "cam": null,
+  "end": false,
+  "segs": [
+   [
+    0,
+    179
+   ]
+  ],
+  "cues": [
+   [
+    8,
+    "B11",
+    "林晓",
+    "陈瑶，你不懂。我在大家眼里，现在就是一个彻头彻尾的笑话，一个虚伪的人。",
+    "哽咽，声音嘶哑，带着哭腔"
+   ]
+  ],
+  "prompt": "close-up of the chubby young man in the dark grey hoodie alone: his head is down on the desk, at first only the top of his black hair is visible; he slowly lifts his head and looks toward the right, eyes puffy and wet from crying, natural skin and natural eyes, his voice hoarse as he speaks, then lowers his head again; warm lamp light. Background: a Chinese university dorm room at dusk: loft beds above desks, the room lit by one warm desk lamp, orange evening sky outside the window. subtle handheld close-up camera. photorealistic live-action film, shot on cinema camera, natural lighting, realistic skin texture, Chinese university campus, contemporary, 2020s, everyday clothing",
+  "prev": "s06_01_0260",
+  "next": "s06_01_0626",
+  "face_visible": [],
+  "extras": 0,
+  "set": "dorm_dusk",
+  "beats": [
+   "s06_05"
+  ]
+ },
+ "s06_01_0790": {
+  "n": 109,
+  "sec": 4.54,
+  "t": "4:21.4",
+  "chars": [
+   "chen",
+   "lin"
+  ],
+  "move": "track",
+  "cam": 26.3,
+  "end": true,
+  "segs": [
+   [
+    0,
+    108
+   ]
+  ],
+  "cues": [],
+  "prompt": "medium shot inside a dorm, exactly two people: the slim young man with glasses in a white shirt sits on a stool beside the desk and then stands up; the chubby young man in the dark grey hoodie sits at the desk under the loft bed covering his face with both hands; the white shirt stays white throughout. Background: a Chinese university dorm room at dusk: loft beds above desks, the room lit by one warm desk lamp, orange evening sky outside the window. smooth tracking camera following the movement. photorealistic live-action film, shot on cinema camera, natural lighting, realistic skin texture, Chinese university campus, contemporary, 2020s, everyday clothing",
+  "prev": "s06_01_0626",
+  "next": "s06_01_0872",
+  "face_visible": [
+   "chen"
+  ],
+  "extras": 0,
+  "set": "dorm_dusk",
+  "beats": [
+   "s06_07"
+  ]
+ },
+ "s07_06_0848": {
+  "n": 138,
+  "sec": 5.75,
+  "t": "6:21.7",
+  "chars": [
+   "lin",
+   "zhou"
+  ],
+  "move": "track",
+  "cam": 53.9,
+  "end": true,
+  "segs": [
+   [
+    0,
+    137
+   ]
+  ],
+  "cues": [
+   [
+    8,
+    "C14",
+    "周明远",
+    "朋友圈，就是个橱窗。别把它当成了家。",
+    "轻松地笑着说，语速放慢"
+   ]
+  ],
+  "prompt": "medium shot on the night track: the thin young man on the right has walked a few steps ahead and turns back, his face toward the camera, speaking to the chubby young man who stands still on the left. Background: a Chinese university outdoor running track: red rubber track with white lane lines, green football field, stands and trees in the background, open sky. smooth tracking camera following the movement. photorealistic live-action film, shot on cinema camera, natural lighting, realistic skin texture, Chinese university campus, contemporary, 2020s, everyday clothing",
+  "prev": "s07_06_0733",
+  "next": "s08_00_0001",
+  "face_visible": [
+   "zhou"
+  ],
+  "extras": 0,
+  "set": "track",
+  "beats": [
+   "s07_19"
+  ]
+ },
+ "s08_01_0001": {
+  "n": 225,
+  "sec": 9.38,
+  "t": "6:29.6",
+  "chars": [
+   "wang"
+  ],
+  "move": "push",
+  "cam": null,
+  "end": false,
+  "segs": [
+   [
+    0,
+    224
+   ]
+  ],
+  "cues": [
+   [
+    8,
+    "D01",
+    "王老师",
+    "最近年级群挺热闹的。今天没有讲座，没有点名。大家来聊聊，你们朋友圈里，绝对没发过的事情。谁先来？",
+    "温和亲切，笑着说"
+   ]
+  ],
+  "prompt": "wide shot, an activity room with chairs in a circle, students seated, the man in the light blue shirt stands in the middle smiling, face visible. Background: a small classroom in a Chinese university used for a sharing session: chairs arranged in a circle, a green chalkboard, windows with soft daylight, plain walls with a few posters. slow cinematic push-in camera. photorealistic live-action film, shot on cinema camera, natural lighting, realistic skin texture, Chinese university campus, contemporary, 2020s, everyday clothing",
+  "prev": "s08_00_0001",
+  "next": "s08_01_0226",
+  "face_visible": [
+   "chen",
+   "classA",
+   "wang",
+   "zhou"
+  ],
+  "extras": 0,
+  "set": "class",
+  "beats": [
+   "s08_01"
+  ]
+ },
+ "s08_01_0226": {
+  "n": 62,
+  "sec": 2.58,
+  "t": "6:39.0",
+  "chars": [
+   "chen",
+   "lin",
+   "zhou"
+  ],
+  "move": "arc",
+  "cam": 5.0,
+  "end": true,
+  "segs": [
+   [
+    0,
+    61
+   ]
+  ],
+  "cues": [],
+  "prompt": "medium shot of three students seated on chairs in a circle in a plain meeting room, looking at each other in silence, from left to right: the thin young man with fluffy slightly curly black hair in an olive green sweater, the slim young man with round glasses in a white shirt, the chubby young man in the dark grey hoodie looking down and rubbing his hands; a person in a light blue shirt is partly visible at the left edge; the back of the room is empty. Background: a small classroom in a Chinese university used for a sharing session: chairs arranged in a circle, a green chalkboard, windows with soft daylight, plain walls with a few posters. slow orbiting camera move around the characters. photorealistic live-action film, shot on cinema camera, natural lighting, realistic skin texture, Chinese university campus, contemporary, 2020s, everyday clothing",
+  "prev": "s08_01_0001",
+  "next": "s08_01_0288",
+  "face_visible": [
+   "chen",
+   "lin",
+   "zhou"
+  ],
+  "extras": 0,
+  "set": "class",
+  "beats": [
+   "s08_02"
+  ]
+ },
+ "s08_01_0288": {
+  "n": 447,
+  "sec": 18.62,
+  "t": "6:41.6",
+  "chars": [
+   "wang",
+   "chen"
+  ],
+  "move": "track",
+  "cam": 11.9,
+  "end": true,
+  "segs": [
+   [
+    0,
+    210
+   ],
+   [
+    211,
+    446
+   ]
+  ],
+  "cues": [
+   [
+    8,
+    "D02",
+    "王老师",
+    "那我先来。我朋友圈里都是各种工作通知和宣传。我没发过的是——我今年年初体检，查出一个小结节。",
+    "轻松地开头，后半句变得认真"
+   ],
+   [
+    219,
+    "D03",
+    "王老师",
+    "等复查的那两周，我天天睡不着，把该交代的事在心里过了好几遍。[laughter]好在上周复查，是良性的。",
+    "真诚坦然，最后释然地笑"
+   ]
+  ],
+  "prompt": "medium close-up, the man in the light blue shirt and dark tie pulls a chair over and sits down in the circle, face visible; behind him on the left sits the slim young man with glasses in a white shirt. Background: a small classroom in a Chinese university used for a sharing session: chairs arranged in a circle, a green chalkboard, windows with soft daylight, plain walls with a few posters. smooth tracking camera following the movement. photorealistic live-action film, shot on cinema camera, natural lighting, realistic skin texture, Chinese university campus, contemporary, 2020s, everyday clothing",
+  "prev": "s08_01_0226",
+  "next": "s08_01_0735",
+  "face_visible": [
+   "chen",
+   "wang"
+  ],
+  "extras": 0,
+  "set": "class",
+  "beats": [
+   "s08_03",
+   "s08_04"
+  ]
+ },
+ "s08_01_2274": {
+  "n": 155,
+  "sec": 6.46,
+  "t": "8:04.3",
+  "chars": [
+   "lin"
+  ],
+  "move": "track",
+  "cam": 4.2,
+  "end": true,
+  "segs": [
+   [
+    0,
+    154
+   ]
+  ],
+  "cues": [
+   [
+    8,
+    "G01",
+    "林晓",
+    "那……我也说一个。上周六图书馆闭馆，我发的那张，是上周的旧照片。",
+    "紧张，声音有点抖，鼓起勇气"
+   ]
+  ],
+  "prompt": "medium shot in the meeting room: the chubby young man in the dark grey hoodie stands up from his chair gripping the hem of his hoodie and starts speaking nervously, his voice a little shaky; the slim young man with round glasses in a white shirt stands beside him on the left. Background: a small classroom in a Chinese university used for a sharing session: chairs arranged in a circle, a green chalkboard, windows with soft daylight, plain walls with a few posters. smooth tracking camera following the movement. photorealistic live-action film, shot on cinema camera, natural lighting, realistic skin texture, Chinese university campus, contemporary, 2020s, everyday clothing",
+  "prev": "s08_01_2216",
+  "next": "s08_01_2429",
+  "face_visible": [
+   "lin",
+   "wang"
+  ],
+  "extras": 0,
+  "set": "class",
+  "beats": [
+   "s08_13"
+  ]
+ },
+ "s09_01_0442": {
+  "n": 106,
+  "sec": 4.42,
+  "t": "8:44.1",
+  "chars": [
+   "lin"
+  ],
+  "move": "hand",
+  "cam": null,
+  "end": false,
+  "segs": [
+   [
+    0,
+    105
+   ]
+  ],
+  "cues": [
+   [
+    8,
+    "E03",
+    "林晓",
+    "你……居然点赞了？你不是互联网失踪人口吗？",
+    "惊讶又惊喜"
+   ]
+  ],
+  "prompt": "close-up, the same chubby young man flips his phone over and turns his head in surprise toward the other bed, face visible. Background: a Chinese university dorm room at night: loft beds above desks, warm desk lamps and the glow of phone screens, dark blue night outside the window, cosy and lived-in, clothes on the bed rails. subtle handheld close-up camera. photorealistic live-action film, shot on cinema camera, natural lighting, realistic skin texture, Chinese university campus, contemporary, 2020s, everyday clothing",
+  "prev": "s09_01_0384",
+  "next": "s09_01_0548",
+  "face_visible": [
+   "lin"
+  ],
+  "extras": 0,
+  "set": "dorm_nt",
+  "beats": [
+   "s09_06"
+  ]
+ },
+ "s09_01_1019": {
+  "n": 122,
+  "sec": 5.08,
+  "t": "9:08.1",
+  "chars": [
+   "lin"
+  ],
+  "move": "hand",
+  "cam": null,
+  "end": false,
+  "segs": [
+   [
+    0,
+    121
+   ]
+  ],
+  "cues": [
+   [
+    8,
+    "H01",
+    "林晓",
+    "妈，跟你说个事儿……我这学期，挂了一门课。",
+    "紧张，停顿，终于说出口"
+   ]
+  ],
+  "prompt": "close-up, the same young man on a phone call, the phone held in his hand at the lower edge of the frame on speaker, nervous, face and mouth clearly visible, warm desk lamp. Background: a Chinese university dorm room at night: loft beds above desks, warm desk lamps and the glow of phone screens, dark blue night outside the window, cosy and lived-in, clothes on the bed rails. subtle handheld close-up camera. photorealistic live-action film, shot on cinema camera, natural lighting, realistic skin texture, Chinese university campus, contemporary, 2020s, everyday clothing",
+  "prev": "s09_01_0918",
+  "next": "s09_02_0001",
+  "face_visible": [
+   "lin"
+  ],
+  "extras": 0,
+  "set": "dorm_nt",
+  "beats": [
+   "s09_10"
+  ]
+ },
+ "s10_00_0860": {
+  "n": 256,
+  "sec": 10.67,
+  "t": "9:49.0",
+  "chars": [
+   "chen",
+   "lin",
+   "zhou"
+  ],
+  "move": "track",
+  "cam": 63.5,
+  "end": true,
+  "segs": [
+   [
+    0,
+    255
+   ]
+  ],
+  "cues": [],
+  "prompt": "medium shot from behind, three young men walk away arm in arm across the sunny lawn toward a canteen building. Background: a sunny green lawn on a Chinese university campus, teaching buildings and trees in the background, blue sky with white clouds, students strolling. smooth tracking camera following the movement. photorealistic live-action film, shot on cinema camera, natural lighting, realistic skin texture, Chinese university campus, contemporary, 2020s, everyday clothing",
+  "prev": "s10_00_0787",
+  "next": null,
+  "face_visible": [],
+  "extras": 2,
+  "set": "lawn",
+  "beats": [
+   "s10_07"
+  ]
+ }
+}
