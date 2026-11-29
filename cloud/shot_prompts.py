@@ -282,5 +282,9 @@ EXTRA.setdefault('s07_00_0054', {}).update(kf_hint='刚入夜的操场跑道远�
 EN['s07_00_0054'] = 'wide shot, two young men walk slowly side by side along the edge of the red running track at night under the field lights, in silence, each keeping his side the whole time: on the left the thin one with fluffy slightly curly black hair in an olive green knit sweater, on the right the chubby one in the dark grey hoodie'   # 11-29：原描述左右写反（白模周明远在左），视频照文字把两人换位
 EXTRA.setdefault('s07_00_0054', {}).update(end_extras=0)   # 尾帧骨架多算了一个路人，提示词成了「一共 3 人」
 EN['s08_01_1461'] = 'medium shot in a small plain meeting room: the slim young man with round glasses in a white shirt stands up from his chair, pushes up his glasses and speaks calmly; then he turns toward his seated roommate and speaks warmly'   # 11-29：原描述「几个学生围坐一圈」和「一共 2 人」矛盾，中段画出一屋子学生
+# 11-29 用户：「你仔细看他的嘴」——侧身/背对镜头时提示词还要求嘴在动，模型把嘴画到脸颊上（speak_facing.py 查）
+EN['s06_01_0260'] = 'medium close-up, the same slim young man with glasses walks past the bunk bed with his side and back to the camera, then pulls a chair over and sits down facing the camera, leaning forward, looking gently at someone just off-screen to the right'
+EXTRA.setdefault('s06_01_0260', {}).update(lips_from=3.3, force_pika=True)   # 白模约 3.3 秒坐下、脸转向镜头
+EN['s03_01_0244'] = 'medium shot, the chubby young man in the dark grey hoodie sits at his desk staring at the screen in front of him, where his grades show a failed course; he lets out a long sigh through his nose with his lips closed and his shoulders sag; then his phone rings with a video call, he quickly sits up straight, wipes his face, forces a smile and holds the phone up in front of his face at arm\'s length, looking at the screen as the video call connects; his face in three-quarter view toward the camera'
 # 11-28：pose 1.0 / depth 0.6 试过，没用（镜头照样推成大通铺、多出三个陈瑶），改用写实尾帧（踩坑 91），强度回默认
 EXTRA.setdefault('s01_01_0577', {}).update(kf_hint_end='这是真实的四人间大学宿舍，画面里只有一个人：后排书桌前坐着戴圆框眼镜、穿白衬衫的清瘦男生陈瑶，在看书。前面的过道是空的。')

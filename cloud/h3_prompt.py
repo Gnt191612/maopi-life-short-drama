@@ -169,6 +169,12 @@ def build(task, mode='i2va', lines=None, speech=False):
             on = v.get('onscreen', cid in inframe)
             # 多人同框要指明是谁在说（外貌短语），否则模型随便挑一张嘴动（11-27 审查）；不在画面里的人说话写成画外音，画面里的人不张嘴
             who = ('%s, %s,' % (VIS.get(cid, 'the speaker'), voice) if multi else voice) if first else ('%s' % VIS.get(cid, pron) if multi else pron)
+            lf = float(task.get('lips_from', 0) or 0)   # 说话人前半段侧身/背对镜头（speak_facing.py 查出），这段只写声音，转过来后才写嘴动（11-29 s06_01_0260 嘴被画到脸颊上）
+            if lf and v['start'] < lf and cid in chars:
+                talk += (' From about %.1f seconds %s (%s) is heard speaking%s; while his face is turned away from the camera his mouth stays out of view and nothing moves on his cheek; '
+                         'only from about %.1f seconds, once he faces the camera, are his lips seen moving with realistic articulation.') % (
+                    v['start'], voice if first else pron, sid, (': <d>[Chinese] %s</d>' % v['text']) if speech else ' for about %.0f seconds' % v['dur'], lf)
+                continue
             if cid in task.get('face_hidden', []):   # 人在画面里但整段看不到脸（肩后、背影）：只写听得到声音，别让模型为了露嘴把头转过来（s01_01_1016）
                 talk += ' At about %.1f seconds %s (%s) is heard speaking softly%s while his face stays out of view.' % (
                     v['start'], voice if first else pron, sid, (': <d>[Chinese] %s</d>' % v['text']) if speech else ' for about %.0f seconds' % v['dur'])
