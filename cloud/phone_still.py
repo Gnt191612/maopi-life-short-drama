@@ -28,6 +28,35 @@ def skin(im, smin=40):
     m = (((hsv[..., 0] < 25) | (hsv[..., 0] > 165)) & (hsv[..., 1] > smin) & (hsv[..., 2] > 40)).astype(np.uint8)
     return cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
 
+# 朋友圈配图（11-29 用户：「朋友圈中的图片没有加载出来」——白模里配图是灰色/绿色方块）：从片子里取剧情对得上的画面
+#   镜头 → (取自哪个视频, 取第几成的帧, 裁剪框 x0,y0,x1,y1 占画面比例)
+_PF = os.path.join(ROOT, 'build', 'cloud_out', 'pulled_fun')
+_DESK = (os.path.join(_PF, 's02_01_0539.mp4'), 0.6, (0.0, 0.42, 0.34, 1.0))     # 图书馆窗台摆拍：书 + 拉花咖啡 + 眼镜（评论「这拉花太好看了」）
+PHOTOS = {'s03_01_0023': _DESK, 's05_01_0090': _DESK,
+          's09_01_0707': (os.path.join(_PF, 's09_01_0001.mp4'), 0.85, (0.05, 0.0, 0.85, 1.0)),   # 深夜素颜自拍
+          's10_00_0586': (os.path.join(_PF, 's10_00_0502.mp4'), 0.5, (0.30, 0.22, 0.72, 1.0))}   # 「原图，没滤镜」：三人草坪合影
+
+def photo_of(tid):
+    if tid not in PHOTOS: return None
+    p, k, (a, b, c, d) = PHOTOS[tid]; cap = cv2.VideoCapture(p); n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)); cap.set(cv2.CAP_PROP_POS_FRAMES, int(n * k))
+    ok, f = cap.read()
+    if not ok: return None
+    h, w = f.shape[:2]; return f[int(h * b):int(h * d), int(w * a):int(w * c)]
+
+def paste_photo(scr, bgc, photo):
+    """在白模屏幕截图里找配图占位方块（和底色不同、颜色均匀、接近矩形的最大一块），把照片按「铺满裁切」贴进去；返回 (新图, 方块框) 或 (原图, None)"""
+    diff = (np.abs(scr.astype(np.int16) - bgc.astype(np.int16)).max(2) > 10).astype(np.uint8)
+    blur = cv2.blur(scr.astype(np.float32), (9, 9)); uni = (np.abs(scr.astype(np.float32) - blur).max(2) < 6).astype(np.uint8)
+    m = cv2.morphologyEx(diff & uni, cv2.MORPH_OPEN, np.ones((7, 7), np.uint8))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(m); best = None
+    for k in range(1, n):
+        x, y, w, h, a = st[k]
+        if a > 0.03 * scr.shape[0] * scr.shape[1] and a > 0.8 * w * h and (best is None or a > best[4]): best = (x, y, w, h, a)
+    if best is None: return scr, None
+    x, y, w, h, _ = best; ph, pw = photo.shape[:2]; s = max(w / pw, h / ph)
+    big = cv2.resize(photo, (int(pw * s) + 1, int(ph * s) + 1), interpolation=cv2.INTER_AREA); oy, ox = (big.shape[0] - h) // 2, (big.shape[1] - w) // 2
+    out = scr.copy(); out[y:y + h, x:x + w] = big[oy:oy + h, ox:ox + w]; return out, (x, y, w, h)
+
 def states(G):
     """白模界面变化的帧（评论出现）：只看屏幕左边 70%（白模拇指在右边晃，会被误当成界面变化），变化后要稳定 6 帧才算"""
     sigs = []
@@ -57,7 +86,7 @@ def make(res, tid):
     kf = cv2.resize(cv2.imread(os.path.join(ROOT, 'build', 'cloud_out', 'kf_review', tid + '.png')), (W, H), interpolation=cv2.INTER_AREA)
     G = frames(os.path.join(PACK, tid, 'beauty.mp4')); st = states(G)
     tmp = tempfile.mkdtemp(); hi = render(t['segment'], [f0 + s for s in st], tmp); shutil.rmtree(tmp, ignore_errors=True)
-    shots = {}; box0 = None
+    shots = {}; box0 = None; pboxes = {}; photo = photo_of(tid)
     for s in st:
         g = hi.get(f0 + s)
         if g is None: continue
@@ -75,6 +104,7 @@ def make(res, tid):
         for k in range(1, nd):
             if sd[k, cv2.CC_STAT_AREA] > 1500 and (near & (ld == k)).any(): scr[ld == k] = bgc
         shots[s] = (scr, (x0 * W / 1920, y0 * H / 1080, x1 * W / 1920, y1 * H / 1080), bgc)
+        if photo is not None: pboxes[s] = paste_photo(scr, bgc, photo)[1]   # 配图占位方块的位置（屏幕截图坐标）
     if not shots: return '没有界面帧'
     _, (X0, Y0, X1, Y1), _ = shots[min(shots)]
     X0, Y0, X1, Y1 = int(round(X0)) + 2, int(round(Y0)), int(round(X1)) - 2, int(round(Y1))   # 往里收 2 像素，留住写实屏幕的黑边
@@ -105,8 +135,12 @@ def make(res, tid):
             dk = cv2.resize(dk, (X1 - X0, Y1 - Y0), interpolation=cv2.INTER_NEAREST)
             sub = band[max(0, Y0):min(H, Y1), max(0, X0):min(W, X1)]; sub |= dk[:sub.shape[0], :sub.shape[1]]
         band = cv2.dilate(band, cv2.getStructuringElement(cv2.MORPH_RECT, (41, 21)))
-        region &= band.astype(bool)
         region[:, X0 + int(0.8 * (X1 - X0)):] = False   # 文字都在屏幕左侧，右侧不碰（0586 右上角是草地）
+        for pb in pboxes.values():   # 配图位置也要覆盖
+            if pb:
+                sx, sy = (X1 - X0) / shots[min(shots)][0].shape[1], (Y1 - Y0) / shots[min(shots)][0].shape[0]
+                band[max(0, Y0 + int(pb[1] * sy)):Y0 + int((pb[1] + pb[3]) * sy), max(0, X0 + int(pb[0] * sx)):X0 + int((pb[0] + pb[2]) * sx)] = 1
+        region &= band.astype(bool)
     gray = cv2.cvtColor(kf, cv2.COLOR_BGR2GRAY).astype(np.float32)   # 写实手机右侧黑边框（最暗的竖条）：贴图不越过它（所有镜头，11-29 0707 盖到了手腕）
     xs_ = np.arange(X0 + (X1 - X0) // 2, min(W, X1 + 40)); colm = gray[max(0, Y0):min(H, Y1), xs_].mean(0)
     region[:, int(xs_[int(np.argmin(colm))]) - 4:] = False
@@ -117,6 +151,13 @@ def make(res, tid):
     for s, (scr, _, bgc) in shots.items():
         tile = cv2.resize(scr, (X1 - X0, Y1 - Y0), interpolation=cv2.INTER_AREA).astype(np.float32)
         tile = tile * ((real_bg + 1) / (bgc.astype(np.float32) + 1))                       # 亮度、色温换算到写实屏幕
+        pb = pboxes.get(s)
+        if pb:   # 配图：照片铺进占位方块（屏幕亮度换算之后再贴，照片保持本来的颜色，只略降对比，像屏幕上的图）
+            sx, sy = tile.shape[1] / scr.shape[1], tile.shape[0] / scr.shape[0]
+            x, y, w, h = int(pb[0] * sx), int(pb[1] * sy), max(1, int(pb[2] * sx)), max(1, int(pb[3] * sy))
+            ph, pw = photo.shape[:2]; k = max(w / pw, h / ph); big = cv2.resize(photo, (int(pw * k) + 1, int(ph * k) + 1), interpolation=cv2.INTER_AREA).astype(np.float32)
+            oy, ox = (big.shape[0] - h) // 2, (big.shape[1] - w) // 2
+            tile[y:y + h, x:x + w] = big[oy:oy + h, ox:ox + w][:tile.shape[0] - y, :tile.shape[1] - x] * 0.92 + 12
         tile = cv2.GaussianBlur(tile, (0, 0), 0.6) + np.random.default_rng(1).normal(0, 1.5, tile.shape)   # 轻微柔化 + 颗粒，像拍出来的屏幕
         full = kf.astype(np.float32).copy(); full[max(0, Y0):min(H, Y1), max(0, X0):min(W, X1)] = tile[max(0, -Y0):(min(H, Y1) - Y0), max(0, -X0):(min(W, X1) - X0)]
         bases[s] = np.clip(kf * (1 - a) + full * a, 0, 255).astype(np.uint8)
