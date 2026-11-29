@@ -7,6 +7,7 @@ $ok = (Get-Content build\cloud_out\vid_ok.txt -Raw) -split '\s+' | Where-Object 
 $ids = @()
 foreach ($t in $ok) {
     $o = Join-Path $src "$t.mp4"; if (-not (Test-Path $o)) { continue }
+    $lip = Join-Path $src "${t}_lips.mp4"; if (Test-Path $lip) { $o = $lip }   # 有口型同步版就用它（11-29：原来拿的是无口型版，换完脸口型同步就丢了）
     $b = Join-Path "$dst\_pre_ff" "$t.mp4"
     if ((Test-Path $b) -and (Get-Item $b).Length -eq (Get-Item $o).Length) { continue }   # 已经用这一版原片换过
     Copy-Item $o (Join-Path $dst "$t.mp4") -Force; Remove-Item $b -ErrorAction SilentlyContinue; $ids += $t
