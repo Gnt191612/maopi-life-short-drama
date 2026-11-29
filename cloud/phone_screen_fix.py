@@ -57,6 +57,19 @@ def fix(r, g, prevM=None, bright=False):
     if t.sum() < 50: return r, prevM
     M = align(g, r, scr)
     if prevM is not None and np.abs(M - np.eye(3)).sum() < 1e-6: M = prevM   # 对齐失败沿用上一帧
+    # ECC 偶尔收敛到扭曲的透视（11-29 成片自审 s03_01_0023：屏幕被拉成斜块、白色多边形切过画面）→ 检查变换后的屏幕四角，不合理就沿用上一帧
+    ys, xs = np.nonzero(scr)
+    if len(xs):
+        c = np.float32([[xs.min(), ys.min()], [xs.max(), ys.min()], [xs.max(), ys.max()], [xs.min(), ys.max()]]).reshape(-1, 1, 2)
+        def quad(MM):
+            try: return cv2.perspectiveTransform(c, np.linalg.inv(MM)).reshape(-1, 2)
+            except Exception: return None
+        q = quad(M); a0 = (xs.max() - xs.min()) * (ys.max() - ys.min())
+        ok = q is not None and np.all(np.isfinite(q)) and cv2.isContourConvex(q.astype(np.float32).reshape(-1, 1, 2)) and 0.6 < cv2.contourArea(q.astype(np.float32)) / max(a0, 1) < 1.6
+        if ok and prevM is not None:
+            qp = quad(prevM)
+            ok = qp is not None and np.abs(q - qp).max() < 0.06 * w   # 相邻帧屏幕四角最多挪 6% 画面宽
+        if not ok: M = prevM if prevM is not None else np.eye(3, dtype=np.float32)
     warp = lambda a, inter=cv2.INTER_NEAREST: cv2.warpPerspective(a, M, (w, h), flags=inter | cv2.WARP_INVERSE_MAP)
     scr_r = warp(scr); t_soft = warp(t.astype(np.float32), cv2.INTER_LINEAR)
     out = r.copy(); rlab = cv2.cvtColor(r, cv2.COLOR_BGR2LAB).astype(np.float32)
@@ -67,7 +80,15 @@ def fix(r, g, prevM=None, bright=False):
     # 写实屏幕底色（中位数，避开乱码：取亮度最接近众数的一半像素）
     L = rlab[..., 0][rin & ~skin]
     if L.size < 100: return r, prevM
-    Lb = np.median(L); keep = rin & ~skin & (np.abs(rlab[..., 0] - Lb) < 12)
+    Lb = np.median(L)
+    # 只在写实画面里真正的屏幕上动手：屏幕是一块被黑色边框围住的亮区，取和白模屏幕重叠最多的那一块连通区
+    # （11-29 s03_01_0023：对齐慢慢漂移后，屏幕外的浅色墙也被当成屏幕，刷成一块白色长方形）
+    bright = ((np.abs(rlab[..., 0] - Lb) < 25) | skin).astype(np.uint8)
+    n_, lab_ = cv2.connectedComponents(cv2.morphologyEx(bright, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)))
+    if n_ > 1:
+        ov = np.bincount(lab_[rin], minlength=n_); ov[0] = 0; best = int(ov.argmax())
+        if ov[best] > 0: rin &= lab_ == best; scr_r = scr_r * (lab_ == best)
+    keep = rin & ~skin & (np.abs(rlab[..., 0] - Lb) < 12)
     rbg = np.median(r[keep], axis=0) if keep.sum() > 50 else np.median(r[rin], axis=0)
     # 文字所在的行：膨胀后的文字区，盖底色（跳过皮肤）
     lines = cv2.dilate((t_soft > 0.2).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_RECT, (25, 9))) > 0

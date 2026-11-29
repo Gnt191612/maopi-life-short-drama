@@ -9,6 +9,11 @@ import cv2, numpy as np
 
 def make(kf, out, n, res=(1344, 768), tremor=3.0, seed=7):
     W, H = res; src = cv2.resize(cv2.imread(kf), (W, H), interpolation=cv2.INTER_LANCZOS4)
+    make_seq(lambda i: src, out, n, res, tremor, seed)
+
+def make_seq(base_of, out, n, res=(1344, 768), tremor=3.0, seed=7):
+    """base_of(i) → 第 i 帧的底图（手机界面随时间变化时用，cloud/phone_still.py）"""
+    W, H = res
     rng = np.random.default_rng(seed)
     def smooth(k):   # 低频随机游走（手持的慢漂移），k 帧一个控制点再插值
         pts = rng.normal(0, 1, n // k + 3); return np.interp(np.arange(n) / k, np.arange(len(pts)), pts)
@@ -19,7 +24,7 @@ def make(kf, out, n, res=(1344, 768), tremor=3.0, seed=7):
     for i in range(n):
         s = 1.04 + 0.03 * t[i]   # 留边防黑边 + 缓慢推近
         M = cv2.getRotationMatrix2D((W / 2, H / 2), rot[i], s); M[0, 2] += dx[i] + tx[i]; M[1, 2] += dy[i] + ty[i]
-        cv2.imwrite(os.path.join(tmp, '%05d.png' % i), cv2.warpAffine(src, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT))
+        cv2.imwrite(os.path.join(tmp, '%05d.png' % i), cv2.warpAffine(base_of(i), M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT))
     ffm = 'ffmpeg'   # 云端在 PATH 里；本地用 config.FFMPEG（tools/ffmpeg）
     try:
         sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import config; ffm = config.FFMPEG

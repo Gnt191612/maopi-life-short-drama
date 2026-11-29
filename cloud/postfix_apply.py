@@ -30,7 +30,7 @@ def grade(im, kind):
     return np.clip(f, 0, 255).astype(np.uint8)
 
 done = []
-for tid in CFG.get('phone', []):
+for tid in ([] if CFG.get('phone_mode') == 'still' else CFG.get('phone', [])):   # 11-29 起手机特写由 phone_still.py 直接合成（逐帧对齐贴字会切出斜块）
     bk, fs = frames(tid)
     if not fs: continue
     G = P.frames_of(os.path.join(ROOT, 'dist', 'cloud_pack', tid, 'beauty.mp4')); M = None
