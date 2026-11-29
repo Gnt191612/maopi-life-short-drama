@@ -6,6 +6,9 @@
 set -e
 export PIP_INDEX_URL=https://mirrors.cloud.tencent.com/pypi/simple UV_INDEX_URL=https://mirrors.cloud.tencent.com/pypi/simple UV_HTTP_TIMEOUT=300   # 云端访问 pypi.org / pytorch.org 只有 0.3～1.6 MB/s，腾讯镜像约 7 MB/s（11-27 实测）；PyPI 上的 Linux torch 自带 CUDA，不必走 pytorch.org
 LS=/root/latentsync; HF=${HF_ENDPOINT:-https://hf-mirror.com}
+# 推理时不联网（11-29：49 个里 13 个因 huggingface.co SSL 断开失败——inference.py 每次都去 HF 查 VAE 配置；setup 的 sed 替换没生效、本地 VAE 只下了 config）
+# VAE 已在 ~/.cache/huggingface（第一次成功时下好），离线模式直接用缓存
+[ "$1" = run ] && export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 if [ "$1" = setup ]; then
   [ -d $LS/.git ] || git clone --depth 1 https://github.com/bytedance/LatentSync.git $LS
   cd $LS
