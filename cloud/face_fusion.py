@@ -56,7 +56,22 @@ def plan(mp4, tk, chars):
         out.append((j, c)); used_j.add(j); used_c.add(c)
     return k, out
 
+def free_commit_gb():
+    """本机还能提交的内存（物理内存 + 页面文件余量），GB"""
+    import ctypes
+    class MS(ctypes.Structure):
+        _fields_ = [('dwLength', ctypes.c_ulong), ('dwMemoryLoad', ctypes.c_ulong)] + [(n, ctypes.c_ulonglong) for n in
+                    ('ullTotalPhys', 'ullAvailPhys', 'ullTotalPageFile', 'ullAvailPageFile', 'ullTotalVirtual', 'ullAvailVirtual', 'ullAvailExtendedVirtual')]
+    m = MS(); m.dwLength = ctypes.sizeof(MS); ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m)); return m.ullAvailPageFile / 2 ** 30
+
 def run_ff(src, tgt, out, k, pos):
+    import time
+    for i in range(60):   # 提交内存不足 5G 就等（11-28：耗尽后整个系统起不来新进程）；等 30 分钟还不够就报失败，留给云端做
+        if free_commit_gb() >= 5: break
+        if i == 0: print('  可用提交内存 %.1fG，等其他程序释放……' % free_commit_gb(), flush=True)
+        time.sleep(30)
+    else:
+        print('  内存一直不够，跳过', flush=True); return False
     nv = glob.glob(os.path.join(FF, '.venv', 'Lib', 'site-packages', 'nvidia', '*', 'bin'))   # pip 装的 CUDA/cuDNN 运行库（onnxruntime-gpu[cuda,cudnn]）
     env = dict(os.environ); env['PATH'] = os.pathsep.join([os.path.dirname(config.FFMPEG)] + nv + [env.get('PATH', '')])
     cmd = [FFPY, os.path.join(FF, 'facefusion.py'), 'headless-run', '--source-paths', src, '--target-path', tgt, '--output-path', out,
