@@ -13,7 +13,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE);
 import config, still_insert
 from phone_screen_fix import screen_mask
 PACK = os.path.join(ROOT, 'dist', 'cloud_pack'); W, H = 1344, 768
-LINES_ONLY = {'s07_03_0023', 's10_00_0586'}   # 写实首帧里手大面积压在屏幕上、手机比白模窄：只覆盖文字行
+LINES_ONLY = {'s07_03_0023', 's10_00_0586'}
+WIDE_SKIN = {'s05_01_0090'}   # 拇指颜色淡，要用更宽的肤色判定；其他镜头背景有暖色木头，宽判定会把木头当手   # 写实首帧里手大面积压在屏幕上、手机比白模窄：只覆盖文字行
 
 def frames(p):
     c = cv2.VideoCapture(p); out = []
@@ -22,9 +23,9 @@ def frames(p):
         if not ok: return out
         out.append(f)
 
-def skin(im):
+def skin(im, smin=40):
     hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV)
-    m = (((hsv[..., 0] < 25) | (hsv[..., 0] > 165)) & (hsv[..., 1] > 40) & (hsv[..., 2] > 40)).astype(np.uint8)
+    m = (((hsv[..., 0] < 25) | (hsv[..., 0] > 165)) & (hsv[..., 1] > smin) & (hsv[..., 2] > 40)).astype(np.uint8)
     return cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
 
 def states(G):
@@ -78,9 +79,9 @@ def make(res, tid):
     _, (X0, Y0, X1, Y1), _ = shots[min(shots)]
     X0, Y0, X1, Y1 = int(round(X0)) + 2, int(round(Y0)), int(round(X1)) - 2, int(round(Y1))   # 往里收 2 像素，留住写实屏幕的黑边
     region = np.zeros((H, W), bool); region[max(0, Y0):min(H, Y1), max(0, X0):min(W, X1)] = True
-    ksk0 = skin(kf); nn, lab, stt, _ = cv2.connectedComponentsWithStats(ksk0)
+    ksk0 = skin(kf, 22 if tid in WIDE_SKIN else 40); nn, lab, stt, _ = cv2.connectedComponentsWithStats(ksk0)   # 首帧手指用更宽的肤色判定（淡色的指腹、指节也算，11-29 拇指被切出直边）
     ksk0 = np.isin(lab, [k for k in range(1, nn) if stt[k, cv2.CC_STAT_AREA] > 3000]).astype(np.uint8)   # 只留手指这种大块肤色，屏幕上偏暖的乱码笔画不算
-    ksk = cv2.dilate(ksk0, np.ones((7, 7), np.uint8)) > 0   # 手指外扩一点点（15 时拇指外面留一圈首帧的暗边，像剪贴）（贴回的屏幕不能紧贴手指边缘，否则留白边）
+    ksk = ksk0 > 0   # 界面一直贴到手指边（外扩时手指外面留一圈首帧的阴影，像贴纸描边，11-29）（贴回的屏幕不能紧贴手指边缘，否则留白边）
     region &= ~ksk
     hsv = cv2.cvtColor(kf, cv2.COLOR_BGR2HSV)
     real_bg = np.median(kf[region & (hsv[..., 1] < 60)].reshape(-1, 3), axis=0) if tid in LINES_ONLY else np.median(kf[region].reshape(-1, 3), axis=0)
@@ -106,10 +107,12 @@ def make(res, tid):
         band = cv2.dilate(band, cv2.getStructuringElement(cv2.MORPH_RECT, (41, 21)))
         region &= band.astype(bool)
         region[:, X0 + int(0.8 * (X1 - X0)):] = False   # 文字都在屏幕左侧，右侧不碰（0586 右上角是草地）
-        gray = cv2.cvtColor(kf, cv2.COLOR_BGR2GRAY).astype(np.float32)   # 写实手机右侧黑边框（最暗的竖条）：贴图不越过它
-        xs_ = np.arange(X0 + (X1 - X0) // 2, min(W, X1 + 40)); colm = gray[max(0, Y0):min(H, Y1), xs_].mean(0)
-        region[:, int(xs_[int(np.argmin(colm))]) - 4:] = False
-    a =cv2.GaussianBlur(region.astype(np.float32), (0, 0), 1.5)[..., None]   # 边缘柔一点
+    gray = cv2.cvtColor(kf, cv2.COLOR_BGR2GRAY).astype(np.float32)   # 写实手机右侧黑边框（最暗的竖条）：贴图不越过它（所有镜头，11-29 0707 盖到了手腕）
+    xs_ = np.arange(X0 + (X1 - X0) // 2, min(W, X1 + 40)); colm = gray[max(0, Y0):min(H, Y1), xs_].mean(0)
+    region[:, int(xs_[int(np.argmin(colm))]) - 4:] = False
+    a = cv2.GaussianBlur(region.astype(np.float32), (0, 0), 1.5)
+    a = a * (1 - cv2.GaussianBlur(ksk0.astype(np.float32), (0, 0), 2.5))   # 手指边缘柔和过渡，手指本身保留首帧
+    a = a[..., None]
     bases = {}
     for s, (scr, _, bgc) in shots.items():
         tile = cv2.resize(scr, (X1 - X0, Y1 - Y0), interpolation=cv2.INTER_AREA).astype(np.float32)

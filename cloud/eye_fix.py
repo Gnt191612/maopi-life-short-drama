@@ -13,11 +13,11 @@ app = FaceAnalysis(name='buffalo_l', providers=['CPUExecutionProvider'], allowed
 def fix(im, kps_list):
     hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV).astype(np.float32); h, w = im.shape[:2]; m = np.zeros((h, w), np.float32)
     for kps, fw in kps_list:
-        for (x, y) in kps[:2]: cv2.ellipse(m, (int(x), int(y)), (int(fw * 0.085), int(fw * 0.04)), 0, 0, 360, 1, -1)   # 只盖眼睛本身（第一版圈太大、还提亮，眼皮一圈发白）
+        for (x, y) in kps[:2]: cv2.ellipse(m, (int(x), int(y)), (int(fw * 0.11), int(fw * 0.055)), 0, 0, 360, 1, -1)   # 只盖眼睛本身（第一版圈太大、还提亮，眼皮一圈发白）
     m = cv2.GaussianBlur(m, (0, 0), 1.5)
     red = (((hsv[..., 0] < 12) | (hsv[..., 0] > 168)) & (hsv[..., 1] > 110)).astype(np.float32)
     k = m * cv2.GaussianBlur(red, (0, 0), 1.0)
-    hsv[..., 1] = hsv[..., 1] * (1 - 0.6 * k)                        # 鲜红 → 淡红，不提亮
+    hsv[..., 1] = hsv[..., 1] * (1 - 0.8 * k)                        # 鲜红 → 淡红，不提亮
     return cv2.cvtColor(hsv.astype(np.uint8), cv2.COLOR_HSV2BGR)
 
 for tid in ids:
