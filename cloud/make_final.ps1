@@ -24,10 +24,15 @@ try {
     } else { $Result = [string](Resolve-Path $Result[0]).Path }
     if (-not (Get-ChildItem $Result -Filter 'intro_hd*.gif' -ErrorAction SilentlyContinue)) { Get-ChildItem (Join-Path $Root 'build\cloud_out\intro_hd') -Filter 'intro_hd*.gif' | Copy-Item -Destination ([string]($Result -join "")) -Force; Write-Host '    云端没做片头：用本地已有的片头' }
     Write-Host '[1/4] 写实视频拆帧'
-    & python cloud\mp4_frames.py "$Result\real"
-    # 逐帧统一五官（本地 GPU）：多人首帧为了不换错人没做换脸，视频里林晓等人长相会飘（11-28 用户：「这几个镜头里的林晓不是我认识的那个林晓」）
-    # 必须在 postfix_apply 之前（postfix 第一次运行会把当时的帧备份成原帧）
-    & python cloud\face_unify.py "$Result"
+    # 统一五官（本地 GPU，FaceFusion，11-28 用户：「这几个镜头里的林晓不是我认识的那个林晓」「靠你审查不是长久之计」）：
+    # 先用 pulled_fun 里的原片覆盖结果目录（以前取回时跑过自制 face_unify，再换会叠两层），再逐镜头换脸，最后拆帧
+    $orig = Join-Path $Root 'build\cloud_out\pulled_fun'
+    if (Test-Path $orig) {
+        Get-ChildItem "$Result\real" -Filter 's*_*_*.mp4' | ForEach-Object { $o = Join-Path $orig $_.Name; if (Test-Path $o) { Copy-Item $o $_.FullName -Force } }
+        Remove-Item -Recurse -Force "$Result\real\_pre_ff" -ErrorAction SilentlyContinue
+    }
+    & python cloud\face_fusion.py "$Result"
+    & python cloud\mp4_frames.py "$Result\real"   # 会清掉 postfix 的旧备份 _orig_post（帧已更新）
     & python cloud\postfix_apply.py "$Result\real"   # 手机屏幕/通知文字贴回、回忆镜头调色（cloud/postfix_text.json，11-27）
     Write-Host '[2/4] 片头'
     $gif = Join-Path $Result ("intro_hd{0}.gif" -f $IntroPick)

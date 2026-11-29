@@ -8,6 +8,8 @@ import cv2
 PACK = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'dist', 'cloud_pack')
 for p in sorted(glob.glob(os.path.join(sys.argv[1], '*.mp4'))):
     d = p[:-4]; tid = os.path.basename(d); os.makedirs(d, exist_ok=True); f0 = int(tid[-4:])
+    shutil.rmtree(os.path.join(d, '_orig_post'), ignore_errors=True)   # postfix_apply 的旧备份是旧帧，帧重拆后必须作废，否则它会从旧备份重做
+    for old in glob.glob(os.path.join(d, 'frame_*.png')): os.remove(old)   # 旧版本可能更长，残留的帧号会混进来
     tj = os.path.join(PACK, tid, 'task.json'); want = json.load(open(tj, encoding='utf-8'))['n'] if os.path.exists(tj) else None
     c = cv2.VideoCapture(p); i = 0
     while want is None or i < want:

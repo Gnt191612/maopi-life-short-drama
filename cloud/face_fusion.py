@@ -1,0 +1,97 @@
+# -*- coding: utf-8 -*-
+"""全片逐镜头统一长相（本地 GPU，FaceFusion 版，11-28 起替代自制的 face_unify.py）
+用户：「这样一直不统一靠你来审查也不是长久之计」→ 换用成熟开源项目 FaceFusion（github.com/facefusion/facefusion，OpenRAIL-AS）：
+256 像素的 hyperswap 换脸、遮挡蒙版（手和头发挡脸时不乱贴）、人脸修复、表情还原。
+多人镜头按角色逐个换：在参考帧里检测人脸 → 用白模骨架的头部位置认出每张脸是谁（和 face_unify 同一套）→
+FaceFusion「参考脸」模式只换这张脸（整段按相似度跟踪），上一个角色的输出作为下一个角色的输入。
+安装：git clone https://github.com/facefusion/facefusion D:/GitHub/facefusion，建 .venv 装 requirements（onnxruntime-gpu[cuda,cudnn]）；
+路径可用环境变量 V11_FACEFUSION 指定。模型第一次运行时由 FaceFusion 自己下载（facefusion-assets 公开发布）。
+用法：python cloud/face_fusion.py <结果目录（含 real/<任务id>.mp4）> [任务id前缀 ...]  原地替换 mp4，原片备份到 real/_pre_ff/"""
+import os, sys, json, glob, shutil, subprocess
+import cv2, numpy as np
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); sys.path.insert(0, ROOT); sys.path.insert(0, HERE)
+import config
+from insightface.app import FaceAnalysis
+PACK = os.path.join(ROOT, 'dist', 'cloud_pack')
+FF = os.environ.get('V11_FACEFUSION', r'D:\GitHub\facefusion'); FFPY = os.path.join(FF, '.venv', 'Scripts', 'python.exe')
+MODEL = os.environ.get('V11_FF_MODEL', 'hyperswap_1b_256')
+app = FaceAnalysis(name='buffalo_l', providers=['CUDAExecutionProvider', 'CPUExecutionProvider'], allowed_modules=['detection']); app.prepare(ctx_id=0, det_size=(640, 640))
+
+def canon(c):
+    for n in ('canonface_%s.jpg' % c, 'canon_%s.jpg' % c):
+        p = os.path.join(PACK, 'refs', n)
+        if os.path.exists(p): return p
+
+def heads_at(tk, f):
+    """白模骨架里第 f 帧（取最近的一份，每 4 帧一份）各角色鼻子的位置（0～1）"""
+    from visible_cast import ID2CID
+    for d in range(0, 9):
+        for g in (f - d, f + d):
+            p = os.path.join(config.RENDERS, tk['segment'], 'pose_%04d.json' % g)
+            if os.path.exists(p):
+                return {ID2CID[q['person_id']]: (q['pose_keypoints_2d'][0] / 960, q['pose_keypoints_2d'][1] / 540)
+                        for q in json.load(open(p)).get('people', []) if ID2CID.get(q['person_id']) and q['pose_keypoints_2d'][2] > 0}
+    return {}
+
+def plan(mp4, tk, chars):
+    """选一帧人脸最多的当参考帧，返回 (相对帧号, [(左起第几张脸, 角色)])"""
+    cap = cv2.VideoCapture(mp4); n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)); best = (-1, None, None)
+    for i in np.linspace(n * 0.1, n * 0.9, 9).astype(int):
+        cap.set(cv2.CAP_PROP_POS_FRAMES, int(i)); ok, im = cap.read()
+        if not ok: continue
+        fs = sorted([f for f in app.get(im) if f.det_score >= 0.6 and f.bbox[2] - f.bbox[0] >= 36], key=lambda f: f.bbox[0])   # FaceFusion 的 left-right 也按框的左边排
+        if len(fs) > best[0]: best = (len(fs), int(i), (fs, im.shape))
+    if best[0] <= 0: return None, []
+    k, (fs, shp) = best[1], best[2]; h, w = shp[:2]
+    if len(chars) == 1:   # 单人镜头：最大的脸是主角
+        return k, [(max(range(len(fs)), key=lambda j: fs[j].bbox[2] - fs[j].bbox[0]), chars[0])]
+    hd = heads_at(tk, tk['frames'][0] + k); pairs = []
+    for j, f in enumerate(fs):
+        cx, cy = (f.bbox[0] + f.bbox[2]) / 2 / w, (f.bbox[1] + f.bbox[3]) / 2 / h
+        for c, (x, y) in hd.items():
+            if c in chars: pairs.append((((cx - x) ** 2 + (cy - y) ** 2) ** 0.5, j, c))
+    pairs.sort(); used_j, used_c, out = set(), set(), []
+    for d, j, c in pairs:
+        if j in used_j or c in used_c or d > 0.22: continue   # 离白模位置超过画面 22% 的不认
+        out.append((j, c)); used_j.add(j); used_c.add(c)
+    return k, out
+
+def run_ff(src, tgt, out, k, pos):
+    nv = glob.glob(os.path.join(FF, '.venv', 'Lib', 'site-packages', 'nvidia', '*', 'bin'))   # pip 装的 CUDA/cuDNN 运行库（onnxruntime-gpu[cuda,cudnn]）
+    env = dict(os.environ); env['PATH'] = os.pathsep.join([os.path.dirname(config.FFMPEG)] + nv + [env.get('PATH', '')])
+    cmd = [FFPY, os.path.join(FF, 'facefusion.py'), 'headless-run', '--source-paths', src, '--target-path', tgt, '--output-path', out,
+           '--processors', 'face_swapper', 'face_enhancer', '--face-swapper-model', MODEL, '--face-enhancer-blend', '60',
+           '--face-selector-mode', 'reference', '--face-selector-order', 'left-right', '--reference-frame-number', str(k), '--reference-face-position', str(pos),
+           '--face-mask-types', 'box', 'occlusion', '--execution-providers', 'cuda', '--output-video-quality', '92']
+    r = subprocess.run(cmd, cwd=FF, env=env, capture_output=True, text=True, encoding='utf-8', errors='replace')
+    if r.returncode != 0 or not os.path.exists(out): print('  FaceFusion 失败', r.stdout[-600:], r.stderr[-600:], flush=True); return False
+    return True
+
+def process(real, tid):
+    mp4 = os.path.join(real, tid + '.mp4'); tj = os.path.join(PACK, tid, 'task.json')
+    if not os.path.exists(tj): return '没有任务'
+    tk = json.load(open(tj, encoding='utf-8'))
+    if tk.get('still_insert'): return '静物特写，跳过'
+    bk = os.path.join(real, '_pre_ff', tid + '.mp4')
+    if os.path.exists(bk): return '已处理'
+    chars = [c for c in dict.fromkeys(tk.get('characters', []) + tk.get('others', []) + tk.get('end_cast', [])) if canon(c)]
+    if not chars: return '没有角色'
+    k, todo = plan(mp4, tk, chars)
+    if not todo: return '没找到能认的脸'
+    os.makedirs(os.path.dirname(bk), exist_ok=True); shutil.copy(mp4, bk); cur = bk; done, fail = [], []
+    for j, (pos, c) in enumerate(todo):
+        out = os.path.join(real, '_pre_ff', '%s_%d_%s.mp4' % (tid, j, c))
+        if run_ff(canon(c), cur, out, k, pos): cur = out; done.append('%s(左起第%d张)' % (c, pos + 1))
+        else: fail.append(c)
+    if not done: os.remove(bk); return '失败，原片不动：%s' % ', '.join(fail)   # 失败不留备份，下次重跑
+    shutil.copy(cur, mp4)
+    for f in glob.glob(os.path.join(real, '_pre_ff', tid + '_*.mp4')): os.remove(f)
+    return '参考帧 %d，换了 %s%s' % (k, ', '.join(done), ('；失败：' + ', '.join(fail)) if fail else '')
+
+if __name__ == '__main__':
+    real = os.path.abspath(os.path.join(sys.argv[1], 'real')); pre = sys.argv[2:]   # 绝对路径：FaceFusion 以它自己的目录为工作目录运行，相对路径会找不到（11-28 试跑三次全失败）
+    for mp4 in sorted(glob.glob(os.path.join(real, 's*_*_*.mp4'))):
+        tid = os.path.basename(mp4)[:-4]
+        if pre and not any(tid.startswith(x) for x in pre): continue
+        print(tid, process(real, tid), flush=True)
+    print('FACE FUSION DONE', flush=True)

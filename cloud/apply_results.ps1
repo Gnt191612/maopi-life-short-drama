@@ -31,5 +31,5 @@ foreach ($m in Get-ChildItem $From -Filter *.mp4) {
 }
 if (-not $ids) { Write-Host '没有可替换的镜头'; exit }
 Write-Host ("替换 {0} 个镜头：{1}" -f $ids.Count, ($ids -join ' '))
-& python cloud\face_unify.py "build\cloud_out\$Target" @ids
+# 11-28 起不在这里换脸：统一五官改由 make_final 用 FaceFusion 从原片做一次（cloud/face_fusion.py），这里再换会叠两层
 if (-not $NoFinal) { & powershell -NoProfile -ExecutionPolicy Bypass -File cloud\make_final.ps1 -Result (Join-Path $R "build\cloud_out\$Target") }
