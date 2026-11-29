@@ -1,0 +1,35 @@
+10093356	/root/ComfyUI/models/loras/H3_speed_slider_1.1.safetensors
+6696848	/root/ComfyUI/models/loras/K2/C red/AmateurSlider-KREA2_v1（正向日常照片，反向写真）.safetensors
+10088216	/root/ComfyUI/models/loras/K2/C red/BreastSlider-KREA2(正大雷反小雷).safetensors
+11524152	/root/ComfyUI/models/loras/K2/C red/Detailer-KREA2(正加细节反少细节).safetensors
+27665664	/root/ComfyUI/models/loras/K2/C red/Krea2_TextFusion_Refusal_Reduction.safetensors
+29527002	/root/ComfyUI/models/loras/K2/C red/Master_Krea2_Light_Slider_V1.safetensors
+28627792	/root/ComfyUI/models/loras/K2/C red/Master_Krea2_Realism_slider_V1（正真实反插画）.safetensors
+6719408	/root/ComfyUI/models/loras/K2/C red/RealismSlider-v1(正真实反插画).safetensors
+7202400	/root/ComfyUI/models/loras/K2/C red/WeightSlider-KREA2_v2(正胖反瘦).safetensors
+28627768	/root/ComfyUI/models/loras/K2/风格/krea2_lora_手机风格.safetensors
+2128592	/root/ComfyUI/models/loras/Moss/PornMaster_Moss_Realism_slider_V1.safetensors
+9372136	/root/ComfyUI/models/loras/Moss/moss_detail_tweaker_sft.safetensors
+18196304	/root/ComfyUI/models/loras/Moss/weight_slider_moss_v5_100.safetensors
+3758596	/root/ComfyUI/models/mediapipe/face_landmarker.task
+1720904	/root/ComfyUI/models/refmods/刘涛.safetensors
+22046928	/root/ComfyUI/models/semantic_bridge/BUNNY_H3_ActionLogic_Bridge_V1_T8_Compat.safetensors
+11024432	/root/ComfyUI/models/semantic_bridge/MiniMaxH3_SemanticBridge_v1_T8_Compat.safetensors
+16831336	/root/ComfyUI/models/semantic_bridge/semantic_bridge_T8_comic_combat.safetensors
+16839616	/root/ComfyUI/models/semantic_bridge/semantic_bridge_author_recipe52_experimental-T8.safetensors
+22046928	/root/ComfyUI/models/semantic_bridge/t8_compat/BUNNY_H3_ActionLogic_Bridge_V1_T8_Compat.safetensors
+11024432	/root/ComfyUI/models/semantic_bridge/t8_compat/MiniMaxH3_SemanticBridge_v1_T8_Compat.safetensors
+16831336	/root/ComfyUI/models/semantic_bridge/t8_compat/semantic_bridge_T8_comic_combat.safetensors
+16839616	/root/ComfyUI/models/semantic_bridge/t8_compat/semantic_bridge_author_recipe52_experimental-T8.safetensors
+16832808	/root/ComfyUI/models/semantic_bridge/t8_compat/wushu_bridge_wushu_v1.safetensors
+16832808	/root/ComfyUI/models/semantic_bridge/wushu_bridge_wushu_v1.safetensors
+22528604	/root/ComfyUI/models/ultralytics/bbox/Eyes.pt
+36613559	/root/ComfyUI/models/ultralytics/bbox/nipple.pt
+6211374	/root/ComfyUI/models/ultralytics/bbox/pussyV2.pt
+288621354	/root/latentsync/checkpoints/auxiliary/models/buffalo_l.zip
+5030888	/root/latentsync/checkpoints/auxiliary/models/buffalo_l/2d106det.onnx
+16923827	/root/latentsync/checkpoints/auxiliary/models/buffalo_l/det_10g.onnx
+1322532	/root/latentsync/checkpoints/auxiliary/models/buffalo_l/genderage.onnx
+1671853	/root/models/MOSS-TTSD-v1.0/merges.txt
+11422691	/root/models/MOSS-TTSD-v1.0/tokenizer.json
+2776833	/root/models/MOSS-TTSD-v1.0/vocab.json
