@@ -82,7 +82,7 @@ def run_ff(src, tgt, out, k, pos, single=False, tid=''):
     mask = ['box'] if tid in NO_OCCLUSION else ['box', 'occlusion']   # 嘴上糊了东西的镜头：不保护遮挡物，干净的脸盖过去（s01_01_0676 牙膏）
     cmd = [FFPY, os.path.join(FF, 'facefusion.py'), 'headless-run', '--source-paths', src, '--target-path', tgt, '--output-path', out,
            '--processors', 'face_swapper', 'face_enhancer', '--face-swapper-model', MODEL, '--face-swapper-pixel-boost', '512x512', '--face-enhancer-blend', '80',
-           '--face-detector-score', '0.35'] + sel + ['--face-mask-types'] + mask + ['--execution-providers', 'cuda', '--output-video-quality', '92',
+           '--face-detector-score', '0.35'] + sel + ['--face-mask-types'] + mask + ['--face-occluder-model', 'many'] + ['--execution-providers', 'cuda', '--output-video-quality', '92',
            '--execution-thread-count', '2', '--video-memory-strategy', 'moderate']   # 省内存：11-28 默认设置跑全片时把本机提交内存耗尽（「页面文件太小」，连 PowerShell 都起不来）
     r = subprocess.run(cmd, cwd=FF, env=env, capture_output=True, text=True, encoding='utf-8', errors='replace')
     if r.returncode != 0 or not os.path.exists(out): print('  FaceFusion 失败', r.stdout[-600:], r.stderr[-600:], flush=True); return False
