@@ -36,10 +36,10 @@ def heads_at(tk, f):
 def plan(mp4, tk, chars):
     """选一帧人脸最多的当参考帧，返回 (相对帧号, [(左起第几张脸, 角色)])"""
     cap = cv2.VideoCapture(mp4); n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)); best = (-1, None, None)
-    for i in np.linspace(n * 0.1, n * 0.9, 9).astype(int):
+    for i in np.linspace(n * 0.05, n * 0.95, 19).astype(int):
         cap.set(cv2.CAP_PROP_POS_FRAMES, int(i)); ok, im = cap.read()
         if not ok: continue
-        fs = sorted([f for f in app.get(im) if f.det_score >= 0.6 and f.bbox[2] - f.bbox[0] >= 36], key=lambda f: f.bbox[0])   # FaceFusion 的 left-right 也按框的左边排
+        fs = sorted([f for f in app.get(im) if f.det_score >= 0.4 and f.bbox[2] - f.bbox[0] >= 24], key=lambda f: f.bbox[0])   # FaceFusion 的 left-right 也按框的左边排
         if len(fs) > best[0]: best = (len(fs), int(i), (fs, im.shape))
     if best[0] <= 0: return None, []
     k, (fs, shp) = best[1], best[2]; h, w = shp[:2]
@@ -64,7 +64,7 @@ def free_commit_gb():
                     ('ullTotalPhys', 'ullAvailPhys', 'ullTotalPageFile', 'ullAvailPageFile', 'ullTotalVirtual', 'ullAvailVirtual', 'ullAvailExtendedVirtual')]
     m = MS(); m.dwLength = ctypes.sizeof(MS); ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m)); return m.ullAvailPageFile / 2 ** 30
 
-NO_OCCLUSION = {'s01_01_0758'}
+NO_OCCLUSION = {'s01_01_0676'}
 def run_ff(src, tgt, out, k, pos, single=False, tid=''):
     import time
     for i in range(60):   # 提交内存不足 5G 就等（11-28：耗尽后整个系统起不来新进程）；等 30 分钟还不够就报失败，留给云端做
@@ -79,7 +79,7 @@ def run_ff(src, tgt, out, k, pos, single=False, tid=''):
     # 飘/抽动：参考脸模式在转头时判断「不是同一人」就跳过，同一镜头里换上/没换上来回跳 → 单人镜头改 one（每帧都换最大的脸），多人镜头放宽参考距离
     sel = ['--face-selector-mode', 'one'] if single else ['--face-selector-mode', 'reference', '--face-selector-order', 'left-right',
            '--reference-frame-number', str(k), '--reference-face-position', str(pos), '--reference-face-distance', '0.85']
-    mask = ['box'] if tid in NO_OCCLUSION else ['box', 'occlusion']   # 嘴上糊了东西的镜头：不保护遮挡物，干净的脸盖过去（s01_01_0758 牙膏）
+    mask = ['box'] if tid in NO_OCCLUSION else ['box', 'occlusion']   # 嘴上糊了东西的镜头：不保护遮挡物，干净的脸盖过去（s01_01_0676 牙膏）
     cmd = [FFPY, os.path.join(FF, 'facefusion.py'), 'headless-run', '--source-paths', src, '--target-path', tgt, '--output-path', out,
            '--processors', 'face_swapper', 'face_enhancer', '--face-swapper-model', MODEL, '--face-swapper-pixel-boost', '512x512', '--face-enhancer-blend', '80',
            '--face-detector-score', '0.35'] + sel + ['--face-mask-types'] + mask + ['--execution-providers', 'cuda', '--output-video-quality', '92',
