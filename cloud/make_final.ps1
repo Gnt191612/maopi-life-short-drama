@@ -31,6 +31,7 @@ try {
         # 已换过脸且原片没变的镜头跳过（_pre_ff 里的备份 = 当时的原片；11-28 起审过一批就先在本地换一批，cloud/face_fusion_ok.ps1）
         Get-ChildItem "$Result\real" -Filter 's*_*_*.mp4' | ForEach-Object {
             $o = Join-Path $orig $_.Name; $b = Join-Path "$Result\real\_pre_ff" $_.Name
+            $lip = Join-Path $orig ($_.BaseName + '_lips.mp4'); if (Test-Path $lip) { $o = $lip }   # 口型同步版优先（11-29：原来拿无口型版，口型同步被丢掉）
             if ((Test-Path $o) -and -not ((Test-Path $b) -and (Get-Item $b).Length -eq (Get-Item $o).Length)) { Copy-Item $o $_.FullName -Force; Remove-Item $b -ErrorAction SilentlyContinue }
         }
     }
