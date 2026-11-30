@@ -57,6 +57,7 @@ def card(i, t):
     L = []
     L.append('### %d. `%s`　%s　（优先级 P%d）\n' % (i, t['id'], t['title'], t['pri']))
     L.append('- **成片位置**：%s 起，**%d 帧 = %.1f 秒**（24fps）%s' % (a['t'], a['n'], sec, '；' + t['split'] if t.get('split') else ''))
+    L.append('- **首帧处理**：%s' % ('✅ 沿用当前首帧，只重做视频' if t.get('kf_mode') == '沿用' else '✏️ 先重画首帧，验收后再做视频'))
     L.append('- **用户原话**：「%s」' % t['user'])
     L.append('- **问题**：%s' % t['problem'])
     L.append('- **画面人数**：%s' % t['count'])
@@ -68,7 +69,10 @@ def card(i, t):
         L.append('- **台词**（必须由画面里的角色用普通话亲口说，字一个不能改；之后 Claude 会换成我们自己的配音并对齐口型）：')
         for s, v, cid in cues: L.append('  - 约第 %.1f 秒起，**%s**（%s）：「%s」' % (s, v[0], v[2], v[1]))
     else: L.append('- **台词**：无（只有环境声；生成的声音会被替换，不用管）')
-    L.append('\n**第 1 步　改首帧图**（%s）：\n' % t['image'])
+    if t.get('kf_mode') == '沿用':
+        L.append('\n**第 1 步　首帧：直接沿用素材包里的 01_当前首帧.png，不用改图**（这一镜首帧本身没问题，错误出在生成视频时；省掉改图的积分）。如需微调可参考下面的描述：\n')
+    else:
+        L.append('\n**第 1 步　重画首帧图**（首帧本身就画错了，必须先改好、交 Claude 验收后再做视频）：%s\n' % t['image'])
     L.append('```text\n%s\n%s. %s. 16:9, 1344x768 or larger.\n```' % (expand(t['image_en']), T['style_en'], T['negative_en']))
     if t.get('end_en'):
         L.append('\n尾帧图（同一地点、同一光线、同一批人）：\n')

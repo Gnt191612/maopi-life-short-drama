@@ -37,7 +37,8 @@
    "video_en": "The phone beside the sleeping young man lights up again and again with notifications; he frowns and stirs slightly in his sleep but stays lying down with eyes closed. Static camera with very subtle handheld breathing. Only one person throughout.",
    "camera": "固定机位（轻微手持感），不推不移",
    "keep": "人始终躺在上铺；只有 1 个人",
-   "next_note": "下一镜 s01_01_0054 林晓半醒着躺在床上伸手拿手机——这一镜结束时必须还躺着"
+   "next_note": "下一镜 s01_01_0054 林晓半醒着躺在床上伸手拿手机——这一镜结束时必须还躺着",
+   "kf_mode": "重画"
   },
   {
    "id": "s01_01_0054",
@@ -51,7 +52,8 @@
    "video_en": "Still lying in bed, the young man grabs the phone, brings it close to his face, squints at the screen, then his eyes light up and he grins smugly and says quietly in Mandarin: \"漂亮，点赞破百了。\" then swipes up with his thumb. He never gets out of bed. Static camera.",
    "camera": "固定机位",
    "keep": "从头到尾躺在床上；被子、床栏和上一镜一致",
-   "prev_note": "接上一镜（s01_01_0001）的上铺，同一套床品"
+   "prev_note": "接上一镜（s01_01_0001）的上铺，同一套床品",
+   "kf_mode": "重画"
   },
   {
    "id": "s01_01_0676",
@@ -65,7 +67,8 @@
    "video_en": "He brushes his teeth quickly with a natural up-and-down motion, the toothbrush always inside his mouth (never passing through his cheek), other hand fixing his hair, looking anxious about being late. Slow gentle push-in.",
    "camera": "缓慢推近",
    "keep": "牙刷始终在嘴里，不穿过脸",
-   "alt": "如果做了两次都穿模，这一镜可以直接剪掉（3.4 秒，无台词），告诉 Claude 即可"
+   "alt": "如果做了两次都穿模，这一镜可以直接剪掉（3.4 秒，无台词），告诉 Claude 即可",
+   "kf_mode": "沿用"
   },
   {
    "id": "s02_01_0606",
@@ -78,7 +81,8 @@
    "image_en": "Medium close-up in a bright modern Chinese university library reading room: {lin} sits on a low stool beside a long wooden table (the stool is clearly visible under him), frowning, holding up his phone horizontally to frame the desk; bookshelves and big windows behind him.",
    "video_en": "He frowns, adjusts his phone to frame the desk, and murmurs in Mandarin: \"嗯……稍微有点乱，把纸抽拿走。\" Static camera, nothing new appears in the scene, furniture stays exactly in place.",
    "camera": "改成固定机位（原来跟拍导致漂移）",
-   "keep": "凳子、桌子、书架位置全程不变"
+   "keep": "凳子、桌子、书架位置全程不变",
+   "kf_mode": "沿用"
   },
   {
    "id": "s02_01_0852",
@@ -91,7 +95,8 @@
    "image_en": "Close-up in the library: {lin} crouches down at the edge of a wooden table and whispers toward someone just outside the left edge of the frame, tilting his chin toward the corner; the table edge in the left foreground; curtains and windows in the background stay still.",
    "video_en": "He whispers curiously toward the person off-screen on the left, glancing toward the corner. The background (curtains, windows, shelves) does not move or change at all. Subtle handheld camera. He whispers in Mandarin: \"那不是周明远学长吗？大二朋友圈天天几百个赞那个，怎么后来一条都不发了？\"",
    "camera": "轻微手持",
-   "keep": "窗帘不动；画面里只有 1 个人"
+   "keep": "窗帘不动；画面里只有 1 个人",
+   "kf_mode": "沿用"
   },
   {
    "id": "s02_01_1116",
@@ -104,7 +109,8 @@
    "image_en": "Medium close-up: {lin} in a dark grey open zip hoodie over a dark grey T-shirt sits at the library table with an open book; his phone lies beside the book.",
    "video_en": "The phone lights up, he grabs it, unlocks it and smiles, puts it down, and two seconds later picks it up again to refresh. The background curtains and windows stay completely still. Subtle handheld camera.",
    "camera": "轻微手持",
-   "keep": "窗帘、窗户不动"
+   "keep": "窗帘、窗户不动",
+   "kf_mode": "沿用"
   },
   {
    "id": "s03_02_0001",
@@ -118,7 +124,8 @@
    "video_en": "Video call, she faces the camera the whole time and talks warmly and happily in Mandarin, mouth clearly visible: first \"晓晓啊，你小姨天天刷到你朋友圈，说你泡图书馆、生活又精致，让我们多跟你学学呢。\" then after a short pause \"对了，期末成绩出来了没？\" The background stays exactly the same. Slight handheld phone movement.",
    "camera": "手机前置摄像头视角，轻微手持晃动",
    "keep": "全程正脸、嘴巴清楚可见；背景不换",
-   "lipsync": "两句台词都要让她用普通话亲口说（嘴型对得上这些字）。Claude 会把我们自己的配音按 Gemini 视频里的说话节奏对齐，然后量嘴型与音量的相关系数，>0.4 才收。"
+   "lipsync": "两句台词都要让她用普通话亲口说（嘴型对得上这些字）。Claude 会把我们自己的配音按 Gemini 视频里的说话节奏对齐，然后量嘴型与音量的相关系数，>0.4 才收。",
+   "kf_mode": "重画"
   },
   {
    "id": "s04_00_0362",
@@ -133,7 +140,8 @@
    "video_en": "He looks at the closed doors, sighs, turns around, walks a couple of steps to the outdoor stone steps and sits down, taking out his phone. Everything stays OUTDOORS in daylight; the camera slowly pans to follow him.",
    "camera": "缓慢横摇跟随",
    "keep": "全程室外；门始终关着",
-   "next_note": "下一镜 s04_00_0589 是他坐在石阶上打字的特写，背景要接上（室外、身后是图书馆外墙/玻璃门）"
+   "next_note": "下一镜 s04_00_0589 是他坐在石阶上打字的特写，背景要接上（室外、身后是图书馆外墙/玻璃门）",
+   "kf_mode": "重画"
   },
   {
    "id": "s04_00_0589",
@@ -146,7 +154,8 @@
    "image_en": "Close-up of {lin} sitting on the outdoor stone steps of the library, looking down at his phone with a slightly guilty face, face and mouth clearly visible; behind him the library's outer wall and closed glass doors in afternoon sunlight.",
    "video_en": "He types on his phone and quietly reads aloud in Mandarin while typing, a bit guilty but trying to sound upbeat: \"周末图书馆沉浸式学习八小时，充实！\" Subtle handheld close-up, background stays outdoors.",
    "camera": "轻微手持",
-   "keep": "室外背景"
+   "keep": "室外背景",
+   "kf_mode": "重画"
   },
   {
    "id": "s05_01_0001",
@@ -159,7 +168,8 @@
    "image_en": "Medium shot in a busy Chinese university canteen: {lin} stands beside a canteen table holding his phone in both hands, looking down and scrolling. Behind him in the queue stands a DIFFERENT student who looks nothing like him: slim, buzz cut, white T-shirt under a light-blue denim jacket, black backpack.",
    "video_en": "He scrolls on his phone with his thumb, absorbed; the student behind him waits in the queue and looks around. Slow push-in.",
    "camera": "缓慢推近",
-   "keep": "身后的人始终是那个清瘦的牛仔夹克同学"
+   "keep": "身后的人始终是那个清瘦的牛仔夹克同学",
+   "kf_mode": "重画"
   },
   {
    "id": "s05_01_0727",
@@ -173,7 +183,8 @@
    "end_en": "Same wide shot: {lin} is now small in the frame, walking out through the open door at the far end of the hall, seen from behind; the other students stay where they were.",
    "video_en": "He turns away and walks quickly toward the open door at the far end of the hall with his head down, getting smaller in the frame; the other students stay where they are. Static wide camera.",
    "camera": "固定全景（原来跟拍幅度太大）",
-   "keep": "门全程存在；其他人不动"
+   "keep": "门全程存在；其他人不动",
+   "kf_mode": "重画"
   },
   {
    "id": "s06_01_0178",
@@ -186,7 +197,8 @@
    "image_en": "High-angle shot inside a dorm at dusk lit by one warm desk lamp: {lin} sits slumped over the far desk under the loft bed; in the foreground {chen} walks toward that desk holding a glass of water, his back half to the camera.",
    "video_en": "Chen walks over and quietly places the glass of water on the desk beside Lin, then stands beside him; Lin stays slumped. Slow gentle camera move.",
    "camera": "缓慢小幅移动",
-   "keep": "林晓发型、陈瑶眼镜全程一致"
+   "keep": "林晓发型、陈瑶眼镜全程一致",
+   "kf_mode": "重画"
   },
   {
    "id": "s06_01_0446",
@@ -199,7 +211,8 @@
    "image_en": "Close-up of {lin} alone with his head down on the desk, at first only the top of his short black hair visible, warm desk lamp light, dorm at dusk.",
    "video_en": "He slowly lifts his head and looks toward the right, eyes puffy and wet from crying, and says in a hoarse, choked voice in Mandarin: \"陈瑶，你不懂。我在大家眼里，现在就是一个彻头彻尾的笑话，一个虚伪的人。\" then lowers his head again. Subtle handheld camera.",
    "camera": "轻微手持",
-   "keep": "发型短碎发"
+   "keep": "发型短碎发",
+   "kf_mode": "重画"
   },
   {
    "id": "s06_01_0790",
@@ -212,7 +225,8 @@
    "image_en": "Medium shot in the dorm at dusk: {chen} sits on a stool beside the desk; {lin} sits at the desk under the loft bed covering his face with both hands; warm lamp light, clean white shirt without any marks.",
    "video_en": "Chen stands up from the stool and looks at Lin with concern; Lin keeps his face covered with both hands. Slow camera move.",
    "camera": "缓慢移动",
-   "keep": "白衬衫干净；陈瑶眼镜不消失"
+   "keep": "白衬衫干净；陈瑶眼镜不消失",
+   "kf_mode": "重画"
   },
   {
    "id": "s07_06_0848",
@@ -225,7 +239,8 @@
    "image_en": "Medium shot on a university running track at night under floodlights: on the left {lin} stands still; on the right {zhou} stands beside him; red track with white lane lines, green field and trees behind.",
    "video_en": "Zhou walks a few steps ahead, then turns back to face the camera and says calmly in Mandarin to Lin, who stands still on the left. Both keep their own clothes the whole time. Static camera, the background does not change. Zhou says in Mandarin: \"朋友圈，就是个橱窗。别把它当成了家。\"",
    "camera": "固定机位（原来跟拍幅度 53.9，太大）",
-   "keep": "两人衣服、站位不对调；背景不跳"
+   "keep": "两人衣服、站位不对调；背景不跳",
+   "kf_mode": "沿用"
   },
   {
    "id": "s08_01_0001",
@@ -239,7 +254,8 @@
    "video_en": "The teacher talks warmly to the seated students with open hand gestures, looking from one to another and blinking naturally; the students listen. Very slow push-in. The teacher says in Mandarin: \"最近年级群挺热闹的。今天没有讲座，没有点名。大家来聊聊，你们朋友圈里，绝对没发过的事情。谁先来？\"",
    "camera": "非常缓慢推近",
    "keep": "人数、座位、衣着全程不变",
-   "lipsync": "王老师这段台词（见台词表）由他说；全景人小，口型要求不高，但嘴要在动"
+   "lipsync": "王老师这段台词（见台词表）由他说；全景人小，口型要求不高，但嘴要在动",
+   "kf_mode": "重画"
   },
   {
    "id": "s08_01_0226",
@@ -252,7 +268,8 @@
    "image_en": "Medium shot of three students seated on chairs in a plain meeting room, looking at each other in silence, from left to right: {zhou}; {chen}; {lin} looking down and rubbing his hands. A person in a light-blue shirt is partly visible at the left edge.",
    "video_en": "They sit in awkward silence; Lin looks down rubbing his hands, the others glance at each other. Almost static camera with a very slight arc.",
    "camera": "几乎不动",
-   "keep": "三人位置和外形不变"
+   "keep": "三人位置和外形不变",
+   "kf_mode": "重画"
   },
   {
    "id": "s08_01_0288",
@@ -266,7 +283,8 @@
    "video_en": "A: The teacher sits down and starts sharing calmly and sincerely, his gaze moving between the students, blinking naturally, gentle expressions. | B: The teacher keeps talking sincerely about his health scare; Lin and Chen listen quietly; nobody changes seats. Static camera. A: he says in Mandarin: \"那我先来。我朋友圈里都是各种工作通知和宣传。我没发过的是——我今年年初体检，查出一个小结节。\" B: he says in Mandarin with a light laugh in the middle: \"等复查的那两周，我天天睡不着，把该交代的事在心里过了好几遍。[laughter]好在上周复查，是良性的。\"",
    "camera": "固定或极小移动",
    "keep": "陈瑶座位不换；林晓无胡子",
-   "split": "A 段 = 第 0～210 帧（8.8 秒）；B 段 = 第 211～446 帧（9.8 秒）。每段生成一条 8 秒视频，Claude 会慢放到所需长度（≤1.25 倍）。"
+   "split": "A 段 = 第 0～210 帧（8.8 秒）；B 段 = 第 211～446 帧（9.8 秒）。每段生成一条 8 秒视频，Claude 会慢放到所需长度（≤1.25 倍）。",
+   "kf_mode": "重画"
   },
   {
    "id": "s08_01_2274",
@@ -280,7 +298,8 @@
    "end_en": "Same framing and same background (red poster left, chalkboard right, no door): {lin} is now standing, gripping the hem of his hoodie, speaking nervously; {chen} still stands on the left.",
    "video_en": "Lin stands up from his chair gripping the hem of his hoodie and says nervously, voice a little shaky, in Mandarin: \"那……我也说一个。上周六图书馆闭馆，我发的那张，是上周的旧照片。\" Chen stands still beside him. Static camera, the background never changes.",
    "camera": "固定机位",
-   "keep": "背景不变、无门；陈瑶全程戴眼镜"
+   "keep": "背景不变、无门；陈瑶全程戴眼镜",
+   "kf_mode": "沿用"
   },
   {
    "id": "s09_01_0442",
@@ -293,7 +312,8 @@
    "image_en": "Close-up at night in the dorm, warm lamp light: {lin} lies on his bed holding his phone, about to turn his head toward the other bed.",
    "video_en": "He flips his phone over, turns his head in surprise toward the other bed and asks in Mandarin with disbelief: \"你……居然点赞了？你不是互联网失踪人口吗？\" Subtle handheld camera.",
    "camera": "轻微手持",
-   "keep": "男生、短碎发"
+   "keep": "男生、短碎发",
+   "kf_mode": "沿用"
   },
   {
    "id": "s09_01_1019",
@@ -307,7 +327,8 @@
    "video_en": "Still holding the phone to his right ear, he hesitates, then says nervously in Mandarin: \"妈，跟你说个事儿……我这学期，挂了一门课。\" He keeps the phone at his ear the whole time. Only his own two hands. Subtle handheld camera.",
    "camera": "轻微手持",
    "keep": "手机一直贴耳；背景和上一镜一致；没有多余的手",
-   "prev_note": "上一镜 s09_01_0918 的最后一帧在素材包里（前一镜末帧.jpg），照它的背景和姿势画"
+   "prev_note": "上一镜 s09_01_0918 的最后一帧在素材包里（前一镜末帧.jpg），照它的背景和姿势画",
+   "kf_mode": "重画"
   },
   {
    "id": "s10_00_0860",
@@ -321,7 +342,8 @@
    "video_en": "The three walk away relaxed and natural, arm in arm, chatting and laughing, with a natural walking rhythm, getting gradually smaller toward the canteen building. Smooth gentle tracking camera behind them.",
    "camera": "平缓跟随",
    "keep": "三人衣着不变；草坪有陈设和远处路人",
-   "split": "10.7 秒：生成两条（第二条用第一条的最后一帧做首帧，接着往前走），各约 5.5 秒"
+   "split": "10.7 秒：生成两条（第二条用第一条的最后一帧做首帧，接着往前走），各约 5.5 秒",
+   "kf_mode": "重画"
   }
  ],
  "conditional": [
