@@ -1,9 +1,11 @@
 # -*- coding: utf-8 -*-
-"""生成交给 Gemini 的重拍素材包和任务清单（11-29）。
-数据：cloud/gemini_tasks.json（人工写：每镜要改什么、提示词）+ cloud/gemini_shots_auto.json（自动：帧数、台词、前后镜头）。
+"""生成交给 Gemini 的重拍素材包和任务清单（11-29 建，11-30 重写：逐镜对照白模、按片段校验台词时长）。
+数据：cloud/gemini_tasks.json（人工写）+ cloud/gemini_shots_auto.json（自动：帧数、台词、前后镜头）+ assets/audio/meta.json（台词真实时长）。
 输出：build/gemini_pack/<优先级>_<序号>_<镜头id>/（当前首尾帧、白模参考、定妆照、成片问题截图、前后镜头衔接帧、任务卡.md）
-      build/gemini_pack.zip（整包，方便转给 Gemini）、docs/Gemini任务清单.md
-用法：python cloud/gemini_pack.py        （改了 gemini_tasks.json 就重跑）"""
+      build/gemini_pack.zip、docs/Gemini任务清单.md
+校验（有问题打印 ⚠，必须清零再交给 Gemini）：提示词里的台词与台词表一字不差且分进了正确的片段；按配音时长每句能在片段内、8 秒内说完；
+      {角色} 占位符都有定妆照；片段帧范围首尾相接、覆盖整个镜头。
+用法：python cloud/gemini_pack.py"""
 import os, sys, json, shutil, re, zipfile
 import cv2, numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, 'story'))
@@ -11,28 +13,31 @@ from lines import LINES
 J = lambda *p: os.path.join(ROOT, *p)
 T = json.load(open(J('cloud', 'gemini_tasks.json'), encoding='utf-8'))
 A = json.load(open(J('cloud', 'gemini_shots_auto.json'), encoding='utf-8'))
+META = json.load(open(J('assets', 'audio', 'meta.json'), encoding='utf-8'))
 LT = {a: (b, c, d) for a, b, c, d in LINES}
 OUT = J('build', 'gemini_pack'); REAL = J('build', 'cloud_out', 'final_fun', 'real'); KF = J('build', 'cloud_out', 'final_pull', 'kf'); PACK = J('dist', 'cloud_pack')
-REF = {'lin': 'canon_lin.jpg', 'zhou': 'canon_zhou.jpg', 'chen': 'canon_chen.jpg', 'wang': 'canon_wang.jpg', 'mom': 'canon_mom.jpg'}
-CH = T['characters']
-warn = []
+CH = T['characters']; warn = []
+clean = lambda s: re.sub(r'\[[a-z]+\]', '', s)   # 配音里的 [laughter] 之类标记不进提示词
 
-def expand(s):
-    return re.sub(r'\{(\w+)\}', lambda m: CH[m.group(1)]['en'] if m.group(1) in CH else m.group(0), s or '')
-
-def chars_of(t):
-    s = ' '.join([t.get('image_en', ''), t.get('end_en', ''), t.get('video_en', '')])
-    found = [k for k in CH if '{%s}' % k in s]
-    for k in A[t['id']].get('chars') or []:
-        if k in CH and k not in found: found.append(k)
+def chars_in(*ss):
+    s = ' '.join(x or '' for x in ss); found = []
+    for m in re.finditer(r'\{(\w+)\}', s):
+        k = m.group(1)
+        if k not in CH: warn.append('未知角色占位符 {%s}' % k)
+        elif CH[k]['ref'] not in [CH[f]['ref'] for f in found]: found.append(k)
     return found
+
+def _desc(k):   # 「Name (描述)」：描述放括号里，嵌进句子主语也清楚（11-30）
+    en = CH[k]['en']; head, _, rest = en.partition(', ')
+    return '%s (%s)' % (head, rest) if rest and head[:1].isupper() else en
+expand = lambda s: re.sub(r'\{(\w+)\}', lambda m: _desc(m.group(1)) if m.group(1) in CH else m.group(0), s or '')
 
 def frames_of(p, idx):
     c = cv2.VideoCapture(p); n = int(c.get(cv2.CAP_PROP_FRAME_COUNT)); out = []
     for f in idx:
         f = min(max(0, f if f >= 0 else n + f), n - 1); c.set(cv2.CAP_PROP_POS_FRAMES, f); ok, im = c.read()
         if ok: out.append((f, im))
-    return out, n
+    return out
 
 def grid(items, w=480):
     tiles = []
@@ -42,74 +47,104 @@ def grid(items, w=480):
     while len(tiles) % 2: tiles.append(np.zeros_like(tiles[0]))
     return np.vstack([np.hstack(tiles[k:k + 2]) for k in range(0, len(tiles), 2)])
 
-def save(p, im): cv2.imencode(os.path.splitext(p)[1], im)[1].tofile(p)   # 中文路径
+save = lambda p, im: cv2.imencode(os.path.splitext(p)[1], im)[1].tofile(p)   # 中文路径
+clip_of = lambda tid: next((p for p in (os.path.join(REAL, tid + '.mp4'), J('build', 'cloud_out', 'pulled_fun', tid + '.mp4')) if os.path.exists(p)), None)
+BASE = {'kf': '01_当前首帧.png', 'grey': '03_白模首帧(构图和站位参考).png', 'prev': None, 'none': None}
 
-def clip_of(tid):
-    p = os.path.join(REAL, tid + '.mp4'); return p if os.path.exists(p) else J('build', 'cloud_out', 'pulled_fun', tid + '.mp4')
+def lines_for(t, a, c):
+    """本片段要说的台词：[(片段内起始秒, 说话人, 文本, 预计时长)]"""
+    out = []; f0, f1 = c['frames']
+    for fr, cid, spk, txt, emo in a['cues']:
+        dur = META[cid]['dur']; split = (t.get('line_split') or {}).get(cid)
+        if split:   # 一句长台词按停顿拆到两个片段：时长按字数比例分
+            pieces = [(split[0], split[1]), (split[2], split[3])]; total = sum(len(p[1]) for p in pieces)
+            assert clean(txt).replace(' ', '') == ''.join(p[1] for p in pieces), '%s %s 拆分后拼不回原句' % (t['id'], cid)
+            for name, piece in pieces:
+                if name == c['name']: out.append((0.3, spk, piece, dur * len(piece) / total))
+        elif f0 <= fr <= f1: out.append(((fr - f0) / 24, spk, clean(txt), dur))
+    return out
 
-def card(i, t):
-    a = A[t['id']]; sec = a['n'] / 24
-    cues = [(c[0] / 24, LT.get(c[1], ('?', '?', '?'))) + (c[1],) for c in a['cues']]
-    for q in re.findall(r'"([^"]*[一-鿿][^"]*)"', t.get('video_en', '')):   # 提示词里引用的台词必须和台词表一字不差
-        if not any(q == v[1] or q in v[1] for _, v, _ in cues): warn.append('%s 提示词里的台词「%s」不在本镜台词表里' % (t['id'], q))
-    for s, v, cid in cues:
-        if v[1] not in t.get('video_en', ''): warn.append('%s 台词 %s「%s」没写进视频提示词' % (t['id'], cid, v[1]))
-    L = []
+def card(i, t, folder):
+    a = A[t['id']]; n = a['n']; L = []
+    clips = t['clips']; cov = [c['frames'] for c in clips]
+    if cov[0][0] != 0 or cov[-1][1] != n - 1 or any(cov[k][1] + 1 != cov[k + 1][0] for k in range(len(cov) - 1)): warn.append('%s 片段帧范围没有首尾相接覆盖 0～%d' % (t['id'], n - 1))
     L.append('### %d. `%s`　%s　（优先级 P%d）\n' % (i, t['id'], t['title'], t['pri']))
-    L.append('- **成片位置**：%s 起，**%d 帧 = %.1f 秒**（24fps）%s' % (a['t'], a['n'], sec, '；' + t['split'] if t.get('split') else ''))
-    L.append('- **首帧处理**：%s' % ('✅ 沿用当前首帧，只重做视频' if t.get('kf_mode') == '沿用' else '✏️ 先重画首帧，验收后再做视频'))
+    L.append('- **首帧处理**：%s' % ('✅ 沿用当前首帧（错误出在视频阶段），直接做第 2 步' if t['kf_mode'] == '沿用' else '✏️ 先做第 1 步改图，交 Claude 验收后再做视频'))
+    L.append('- **成片位置**：%s 起，**%d 帧 = %.1f 秒**（24fps）；生成 %d 条视频%s' % (a['t'], n, n / 24, len(clips), '（%s）' % '、'.join(c['name'] for c in clips) if len(clips) > 1 else ''))
     L.append('- **用户原话**：「%s」' % t['user'])
     L.append('- **问题**：%s' % t['problem'])
     L.append('- **画面人数**：%s' % t['count'])
     L.append('- **镜头运动**：%s' % t['camera'])
     L.append('- **必须保持**：%s' % t['keep'])
-    for k, lab in (('prev_note', '衔接上一镜'), ('next_note', '衔接下一镜'), ('lipsync', '口型'), ('alt', '备选')):
+    for k, lab in (('prev_note', '衔接上一镜'), ('next_note', '衔接下一镜'), ('split_note', '分段衔接'), ('lipsync', '口型'), ('attach_note', '上传说明'), ('alt', '备选')):
         if t.get(k): L.append('- **%s**：%s' % (lab, t[k]))
-    if cues:
-        L.append('- **台词**（必须由画面里的角色用普通话亲口说，字一个不能改；之后 Claude 会换成我们自己的配音并对齐口型）：')
-        for s, v, cid in cues: L.append('  - 约第 %.1f 秒起，**%s**（%s）：「%s」' % (s, v[0], v[2], v[1]))
-    else: L.append('- **台词**：无（只有环境声；生成的声音会被替换，不用管）')
-    if t.get('kf_mode') == '沿用':
-        L.append('\n**第 1 步　首帧：直接沿用素材包里的 01_当前首帧.png，不用改图**（这一镜首帧本身没问题，错误出在生成视频时；省掉改图的积分）。如需微调可参考下面的描述：\n')
+    # 第 1 步
+    if t['kf_mode'] == '重画' and (t.get('image_en') or t.get('end_en')):
+        base = t.get('image_base', 'kf'); refs = chars_in(t.get('image_en'), t.get('end_en'))
+        ups = ([{'kf': '01_当前首帧.png', 'grey': '03_白模首帧(构图和站位参考).png', 'prev': '07_前一镜末帧(%s).jpg' % a.get('prev')}[base]] if base != 'none' else []) + ['定妆照/%s_%s.jpg' % (CH[k]['name'], CH[k]['ref'][6:-4]) for k in refs]
+        for u in ups:
+            if not os.path.exists(os.path.join(folder, u)): warn.append('%s 第 1 步要上传的 %s 不在素材包里' % (t['id'], u))
+        L.append('\n**第 1 步　改首帧图**：%s\n' % t['image'])
+        L.append('上传顺序（提示词里的「image 1、image 2……」按这个顺序）：' + '；'.join('image %d = `%s`' % (k + 1, u) for k, u in enumerate(ups)) + '\n')
+        for k, part in enumerate([x.strip() for x in t.get('image_en', '').split(' | ') if x.strip()]):
+            if ' | ' in t.get('image_en', ''): L.append('%s 首帧（单独生成一次，上传同样的图）：' % part[:1])
+            part = re.sub(r'^[AB]: ', '', part)
+            L.append('```text\n%s\nStyle: %s 16:9, at least 1344x768.\nAvoid: %s.\n```' % (expand(part), T['style_en'], T['avoid_en']))
+        if t.get('end_en'):
+            L.append('\n尾帧图（另出一张，底图同样是 image 1 = `01_当前首帧.png`）：\n')
+            L.append('```text\n%s\nStyle: %s 16:9.\nAvoid: %s.\n```' % (expand(t['end_en']), T['style_en'], T['avoid_en']))
+        L.append('\n交回：`%s_kf.png`%s%s\n' % (t['id'], '、`%s_kf_B.png`（B 段首帧）' % t['id'] if ' | B:' in t.get('image_en', '') else '', '、`%s_end.png`' % t['id'] if t.get('end_en') else ''))
     else:
-        L.append('\n**第 1 步　重画首帧图**（首帧本身就画错了，必须先改好、交 Claude 验收后再做视频）：%s\n' % t['image'])
-    L.append('```text\n%s\n%s. %s. 16:9, 1344x768 or larger.\n```' % (expand(t['image_en']), T['style_en'], T['negative_en']))
-    if t.get('end_en'):
-        L.append('\n尾帧图（同一地点、同一光线、同一批人）：\n')
-        L.append('```text\n%s\n%s. %s. 16:9.\n```' % (expand(t['end_en']), T['style_en'], T['negative_en']))
-    L.append('\n**第 2 步　图生视频**（首帧 = 第 1 步通过验收的图%s）：\n' % ('，尾帧 = 尾帧图' if t.get('end_en') else ''))
-    tail = ' The whole action happens within the first %.1f seconds; after that the people hold still naturally.' % sec if sec < 7.5 else ''
-    L.append('```text\n%s%s\nCamera: %s. %s. 16:9, 24 fps.\n```' % (expand(t['video_en']), tail, {'固定机位': 'static camera'}.get(t['camera'], t['camera']), T['negative_en']))
-    L.append('\n**交付文件名**：`%s_kf.png`%s、`%s%s.mp4`\n' % (t['id'], '、`%s_end.png`' % t['id'] if t.get('end_en') else '', t['id'], '_A / _B' if t.get('split') else ''))
+        L.append('\n**第 1 步**：跳过，首帧直接用素材包里的 `01_当前首帧.png`。\n')
+    # 第 2 步
+    for c in clips:
+        f0, f1 = c['frames']; sec = (f1 - f0 + 1) / 24; nm = c['name']
+        for s, spk, txt, dur in lines_for(t, a, c):
+            if txt not in c['video_en']: warn.append('%s%s 台词「%s」没写进这一段的视频提示词' % (t['id'], nm, txt))
+            if s + dur > min(sec, 8) + 0.05: warn.append('%s%s 台词「%s…」约 %.1f～%.1f 秒，超出片段 %.1f 秒/8 秒' % (t['id'], nm, txt[:8], s, s + dur, sec))
+        for q in re.findall(r'"([^"]*[一-鿿][^"]*)"', c['video_en']):
+            if not any(q == x[2] for x in lines_for(t, a, c)): warn.append('%s%s 提示词里的「%s」不是这一段该说的台词' % (t['id'], nm, q))
+        first = ('第 1 步验收通过的图' if t['kf_mode'] == '重画' and t.get('image_en') else '`01_当前首帧.png`') if c is clips[0] else '上一段视频的最后一帧'
+        if nm == 'B1': first = '第 1 步画的 B 图（`%s_kf_B.png`）' % t['id']
+        end = '；尾帧 = `%s_end.png`（工具支持首尾帧时上传；不支持就只用首帧，提示词已写明结尾画面）' % t['id'] if t.get('end_en') and len(clips) == 1 else ''
+        hold = '\nTiming: everything above happens within the first %.1f seconds; after that the people stay natural and still until the end.' % sec if sec < 7.6 else ''
+        L.append('\n**第 2 步　图生视频%s**（%.1f 秒有效，生成 8 秒即可）：首帧 = %s%s\n' % (' · ' + nm + ' 段' if nm else '', sec, first, end))
+        L.append('```text\n%s%s\nStyle: %s 16:9, 24 fps.\nAvoid: %s.\n```' % (c['video_en'], hold, T['style_en'], T['avoid_en']))
+        L.append('交回：`%s%s.mp4`' % (t['id'], '_' + nm if nm else ''))
     return '\n'.join(L)
 
 if __name__ == '__main__':
     shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
-    shots = sorted(T['shots'], key=lambda t: (t['pri'], A[t['id']]['t'] if len(A[t['id']]['t']) > 6 else '0' + A[t['id']]['t']))
-    cards = []
+    key = lambda t: (t['pri'], A[t['id']]['t'].zfill(7))
+    shots = sorted(T['shots'], key=key); cards = []; nclip = 0
     for i, t in enumerate(shots, 1):
         tid = t['id']; a = A[tid]; d = os.path.join(OUT, 'P%d_%02d_%s' % (t['pri'], i, tid)); os.makedirs(os.path.join(d, '定妆照'))
         for src, name in ((os.path.join(KF, tid + '.png'), '01_当前首帧.png'), (os.path.join(KF, tid + '@end.png'), '02_当前尾帧.png'),
                           (os.path.join(PACK, tid, 'first.png'), '03_白模首帧(构图和站位参考).png'), (os.path.join(PACK, tid, 'end.png'), '04_白模尾帧.png'),
                           (os.path.join(PACK, tid, 'beauty.mp4'), '05_白模动作参考.mp4')):
             if os.path.exists(src): shutil.copy(src, os.path.join(d, name))
-        n = a['n']; items, _ = frames_of(clip_of(tid), [int(n * k) for k in (0.05, 0.35, 0.65, 0.95)]); save(os.path.join(d, '06_当前成片的问题(4帧).jpg'), grid(items))
-        if a.get('prev'):
-            it, _ = frames_of(clip_of(a['prev']), [-1]); it and save(os.path.join(d, '07_前一镜末帧(%s).jpg' % a['prev']), it[0][1])
-        if a.get('next'):
-            it, _ = frames_of(clip_of(a['next']), [0]); it and save(os.path.join(d, '08_后一镜首帧(%s).jpg' % a['next']), it[0][1])
-        for k in chars_of(t): shutil.copy(J('dist', 'cloud_pack', 'refs', REF[k]), os.path.join(d, '定妆照', '%s_%s.jpg' % (CH[k]['name'], k)))
-        c = card(i, t); cards.append(c); open(os.path.join(d, '任务卡.md'), 'w', encoding='utf-8').write(c)
+        save(os.path.join(d, '06_当前成片的问题(4帧).jpg'), grid(frames_of(clip_of(tid), [int(a['n'] * k) for k in (0.05, 0.35, 0.65, 0.95)])))
+        for k, idx, lab in (('prev', -1, '07_前一镜末帧'), ('next', 0, '08_后一镜首帧')):
+            if a.get(k) and clip_of(a[k]):
+                it = frames_of(clip_of(a[k]), [idx]); it and save(os.path.join(d, '%s(%s).jpg' % (lab, a[k])), it[0][1])
+        for k in chars_in(t.get('image_en'), t.get('end_en'), *[c['video_en'] for c in t['clips']]) or [c for c in a.get('chars') or [] if c in CH]:
+            shutil.copy(J('dist', 'cloud_pack', 'refs', CH[k]['ref']), os.path.join(d, '定妆照', '%s_%s.jpg' % (CH[k]['name'], CH[k]['ref'][6:-4])))
+        for k in a.get('chars') or []:   # 本镜出场角色的定妆照都放进去（视频阶段也可当参考）
+            if k in CH: shutil.copy(J('dist', 'cloud_pack', 'refs', CH[k]['ref']), os.path.join(d, '定妆照', '%s_%s.jpg' % (CH[k]['name'], CH[k]['ref'][6:-4])))
+        c = card(i, t, d); cards.append(c); nclip += len(t['clips']); open(os.path.join(d, '任务卡.md'), 'w', encoding='utf-8').write(c)
     head = open(J('cloud', 'gemini_brief_head.md'), encoding='utf-8').read()
-    cast = '\n'.join('| %s | `%s` |' % (v['name'], v['en']) for v in CH.values())
+    cast = '\n'.join('| %s | `%s` |' % (v['name'] + ('（睡觉）' if k == 'lin_bed' else ''), v['en']) for k, v in CH.items())
     cond = '\n'.join('- `%s`：%s' % (c['id'], c['note']) for c in T.get('conditional', []))
-    idx = '\n'.join('| %d | P%d | `%s` | %s | %s | %d 帧 / %.1f 秒 |' % (i, t['pri'], t['id'], A[t['id']]['t'], t['title'], A[t['id']]['n'], A[t['id']]['n'] / 24) for i, t in enumerate(shots, 1))
-    doc = head.replace('{CAST}', cast).replace('{INDEX}', idx).replace('{COND}', cond).replace('{N}', str(len(shots))) + '\n\n## 逐镜头任务卡\n\n' + '\n\n---\n\n'.join(cards) + '\n'
-    open(J('docs', 'Gemini任务清单.md'), 'w', encoding='utf-8').write(doc)
-    shutil.copy(J('docs', 'Gemini任务清单.md'), os.path.join(OUT, '00_Gemini任务清单.md'))
+    idx = '\n'.join('| %d | P%d | %s | `%s` | %s | %s | %.1f 秒 / %d 条 |' % (i, t['pri'], '✅沿用' if t['kf_mode'] == '沿用' else '✏️重画', t['id'], A[t['id']]['t'], t['title'], A[t['id']]['n'] / 24, len(t['clips'])) for i, t in enumerate(shots, 1))
+    nre = sum(t['kf_mode'] == '重画' for t in shots)
+    doc = (head.replace('{CAST}', cast).replace('{INDEX}', idx).replace('{COND}', cond).replace('{N}', str(len(shots)))
+           .replace('{NCLIP}', str(nclip)).replace('{NREDRAW}', str(nre)).replace('{NREUSE}', str(len(shots) - nre)))
+    doc += '\n\n## 逐镜头任务卡\n\n' + '\n\n---\n\n'.join(cards) + '\n'
+    open(J('docs', 'Gemini任务清单.md'), 'w', encoding='utf-8').write(doc); shutil.copy(J('docs', 'Gemini任务清单.md'), os.path.join(OUT, '00_Gemini任务清单.md'))
     z = J('build', 'gemini_pack.zip')
     with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED) as zf:
         for r, _, fs in os.walk(OUT):
             for f in fs: zf.write(os.path.join(r, f), os.path.relpath(os.path.join(r, f), os.path.dirname(OUT)))
-    print('素材包 %d 镜 → %s（%.0f MB）' % (len(shots), OUT, os.path.getsize(z) / 2**20))
+    print('素材包 %d 镜 / %d 条视频（重画首帧 %d 镜）→ %s（%.0f MB）' % (len(shots), nclip, nre, OUT, os.path.getsize(z) / 2**20))
+    print('校验：%s' % ('全部通过' if not warn else '%d 个问题' % len(warn)))
     for w in warn: print('⚠', w)
