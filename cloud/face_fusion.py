@@ -15,7 +15,7 @@ from insightface.app import FaceAnalysis
 PACK = os.path.join(ROOT, 'dist', 'cloud_pack')
 FF = os.environ.get('V11_FACEFUSION', r'D:\GitHub\facefusion'); FFPY = os.path.join(FF, '.venv', 'Scripts', 'python.exe')
 MODEL = os.environ.get('V11_FF_MODEL', 'inswapper_128')
-app = FaceAnalysis(name='buffalo_l', providers=['CPUExecutionProvider'], allowed_modules=['detection']); app.prepare(ctx_id=-1, det_size=(640, 640))   # 只在 9 帧里找人脸，CPU 足够；CUDA 版要多占 3G 提交内存，和 FaceFusion 子进程叠加会撑爆
+app = FaceAnalysis(name='buffalo_l', providers=['CPUExecutionProvider'], allowed_modules=['detection', 'landmark_3d_68']); app.prepare(ctx_id=-1, det_size=(640, 640))   # 只在 9 帧里找人脸，CPU 足够；CUDA 版要多占 3G 提交内存，和 FaceFusion 子进程叠加会撑爆
 
 def canon(c):
     for n in ('canonface_%s.jpg' % c, 'canon_%s.jpg' % c):
@@ -54,7 +54,17 @@ def plan(mp4, tk, chars):
     for d, j, c in pairs:
         if j in used_j or c in used_c or d > 0.22: continue   # 离白模位置超过画面 22% 的不认
         out.append((j, c)); used_j.add(j); used_c.add(c)
-    return k, out
+    # 11-29 s02_01_1021：林晓凑在陈瑶耳边，两张脸框重叠一大半，换林晓时贴上去的脸把旁边陈瑶的脸也盖成了林晓。
+    # 两张脸重叠（中心距 < 较宽者的 0.9 倍）时只换更正面的那张（|yaw| 小的），侧脸那张保留原样（之后 profile_restore 也会还原侧脸）
+    yaw = lambda j: abs(float(fs[j].pose[1])) if fs[j].pose is not None else 0.0
+    cen = lambda j: ((fs[j].bbox[0] + fs[j].bbox[2]) / 2, (fs[j].bbox[1] + fs[j].bbox[3]) / 2, fs[j].bbox[2] - fs[j].bbox[0])
+    drop = set()
+    for a in range(len(out)):
+        for b in range(a + 1, len(out)):
+            (xa, ya, wa), (xb, yb, wb) = cen(out[a][0]), cen(out[b][0])
+            if ((xa - xb) ** 2 + (ya - yb) ** 2) ** 0.5 < 0.9 * max(wa, wb): drop.add(out[a][0] if yaw(out[a][0]) > yaw(out[b][0]) else out[b][0])
+    if drop: print('  重叠的脸只换正面那张，跳过：%s' % ', '.join(c for j, c in out if j in drop), flush=True); OVERLAP.add(tk['id'])
+    return k, [(j, c) for j, c in out if j not in drop]
 
 def free_commit_gb():
     """本机还能提交的内存（物理内存 + 页面文件余量），GB"""
@@ -65,6 +75,7 @@ def free_commit_gb():
     m = MS(); m.dwLength = ctypes.sizeof(MS); ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m)); return m.ullAvailPageFile / 2 ** 30
 
 NO_OCCLUSION = {'s01_01_0676'}
+OVERLAP = set()   # 有重叠人脸的镜头：蒙版加 region（只换这张脸的皮肤和五官），方框里挨着的别人的脸不被盖（11-29 s02_01_1021 陈瑶的脸渗到林晓脸上）
 def run_ff(src, tgt, out, k, pos, single=False, tid=''):
     import time
     for i in range(60):   # 提交内存不足 5G 就等（11-28：耗尽后整个系统起不来新进程）；等 30 分钟还不够就报失败，留给云端做
@@ -78,8 +89,10 @@ def run_ff(src, tgt, out, k, pos, single=False, tid=''):
     # 11-29 用户：换脸不像、脸在飘/抽动。对比（s01_01_0348 和标准脸相似度）：hyperswap_1b 0.55 → inswapper_128 + 512 像素 + 修复 80 为 0.81
     # 飘/抽动：参考脸模式在转头时判断「不是同一人」就跳过，同一镜头里换上/没换上来回跳 → 单人镜头改 one（每帧都换最大的脸），多人镜头放宽参考距离
     sel = ['--face-selector-mode', 'one'] if single else ['--face-selector-mode', 'reference', '--face-selector-order', 'left-right',
-           '--reference-frame-number', str(k), '--reference-face-position', str(pos), '--reference-face-distance', '0.85']
-    mask = ['box'] if tid in NO_OCCLUSION else ['box', 'occlusion']   # 嘴上糊了东西的镜头：不保护遮挡物，干净的脸盖过去（s01_01_0676 牙膏）
+           '--reference-frame-number', str(k), '--reference-face-position', str(pos), '--reference-face-distance', '0.6']
+    # 11-29：多人镜头参考距离曾放宽到 0.85，几乎任何脸都算「同一人」——s02_01_1021 先把陈瑶换成陈瑶，换林晓时陈瑶的脸也被当成林晓又盖了一层。
+    # 不同人之间距离一般 >0.8，同一人转头 0.4～0.6 → 收紧到 0.6
+    mask = ['box'] if tid in NO_OCCLUSION else (['box', 'occlusion', 'region'] if tid in OVERLAP else ['box', 'occlusion'])   # 嘴上糊了东西的镜头：不保护遮挡物，干净的脸盖过去（s01_01_0676 牙膏）
     cmd = [FFPY, os.path.join(FF, 'facefusion.py'), 'headless-run', '--source-paths', src, '--target-path', tgt, '--output-path', out,
            '--processors', 'face_swapper', 'face_enhancer', '--face-swapper-model', MODEL, '--face-swapper-pixel-boost', '512x512', '--face-enhancer-blend', '80',
            '--face-detector-score', '0.35'] + sel + ['--face-mask-types'] + mask + ['--face-occluder-model', 'many'] + ['--execution-providers', 'cuda', '--output-video-quality', '92',

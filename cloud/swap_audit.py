@@ -14,7 +14,8 @@ GOOD, SURE, MINW = 0.65, 0.72, 60
 app = FaceAnalysis(name='buffalo_l', providers=['CPUExecutionProvider'], allowed_modules=['detection', 'recognition', 'landmark_3d_68']); app.prepare(ctx_id=-1, det_size=(640, 640))
 REF = {}
 for p in glob.glob(os.path.join(ROOT, 'dist', 'cloud_pack', 'refs', 'canon_*.jpg')):
-    k = os.path.basename(p)[6:-4]; fs = app.get(cv2.imread(p))
+    k = os.path.basename(p)[6:-4]; im = cv2.imread(p); h, w = im.shape[:2]
+    fs = app.get(cv2.copyMakeBorder(im, h // 2, h // 2, w // 2, w // 2, cv2.BORDER_CONSTANT, value=(128, 128, 128)))   # 脸占满画面的定妆照（陈瑶、同学甲）不补边检测不到（11-29：审查漏了陈瑶，把他的脸全算成林晓）
     if fs: REF[k] = max(fs, key=lambda f: f.bbox[2] - f.bbox[0]).normed_embedding
 rows = []; js_p = os.path.join(OUT, 'swap_audit.json'); js = json.load(open(js_p, encoding='utf-8')) if os.path.exists(js_p) else {}
 for b in sorted(glob.glob(os.path.join(real, '_pre_ff', 's??_??_????.mp4'))):
@@ -23,15 +24,28 @@ for b in sorted(glob.glob(os.path.join(real, '_pre_ff', 's??_??_????.mp4'))):
     tj = os.path.join(ROOT, 'dist', 'cloud_pack', tid, 'task.json')
     chars = [c for c in (json.load(open(tj, encoding='utf-8')).get('characters') or []) if c in REF] if os.path.exists(tj) else []
     if not chars: continue
-    c = cv2.VideoCapture(os.path.join(real, tid + '.mp4')); n = int(c.get(cv2.CAP_PROP_FRAME_COUNT)); S = []; crops = []
+    c = cv2.VideoCapture(os.path.join(real, tid + '.mp4')); n = int(c.get(cv2.CAP_PROP_FRAME_COUNT)); S = []; crops = []; wrong = 0
+    co = cv2.VideoCapture(b) if len(chars) > 1 else None   # 多人镜头：和换脸前原片同位置的脸对照，查「换错人」（11-29 s02_01_1021 林晓的脸贴到陈瑶身上）
     for i in range(0, n, 6):
         c.set(cv2.CAP_PROP_POS_FRAMES, i); ok, f = c.read()
         if not ok: continue
+        orig = []
+        if co is not None:
+            co.set(cv2.CAP_PROP_POS_FRAMES, i); ok2, fo = co.read()
+            if ok2:
+                for y in app.get(fo):
+                    sc = sorted(((float(np.dot(y.normed_embedding, REF[k])), k) for k in chars), reverse=True)
+                    if sc[0][0] - sc[1][0] > 0.08: orig.append(((y.bbox[0] + y.bbox[2]) / 2, (y.bbox[1] + y.bbox[3]) / 2, sc[0][1]))   # 原片上能明确分出是谁的脸
+        labels = []
         # 每帧只看最大的 N 张脸（N=本镜主角数）：背景虚化的路人脸不算（11-29 s05_01_0068 误判）；侧脸（|yaw|>45）之后由 profile_restore 还原原脸，不计入
         for x in sorted(app.get(f), key=lambda x: -(x.bbox[2] - x.bbox[0]))[:len(chars)]:
             w = x.bbox[2] - x.bbox[0]
             if w < MINW or (x.pose is not None and abs(float(x.pose[1])) > 45): continue
             k, s = max(((k, float(np.dot(x.normed_embedding, REF[k]))) for k in chars), key=lambda t: t[1]); S.append(s)
+            cx, cy = (x.bbox[0] + x.bbox[2]) / 2, (x.bbox[1] + x.bbox[3]) / 2
+            near = [o for o in orig if abs(o[0] - cx) < w * 0.5 and abs(o[1] - cy) < w * 0.5]
+            if s >= 0.5 and ((near and near[0][2] != k) or k in labels): wrong += 1   # 原片是 A、换完明显像 B（≥0.5）；或同一帧两张脸都明显像同一个人。<0.5 的多是脸框和旁边的人重叠（1021 林晓贴着陈瑶说悄悄话）
+            if s >= 0.5: labels.append(k)
             x0, y0, x1, y1 = [int(v) for v in x.bbox]; m = int(w * 0.25)
             cr = f[max(0, y0 - m):y1 + m, max(0, x0 - m):x1 + m]
             if cr.size: crops.append((cv2.resize(cr, (120, 140)), '%d %s %.2f' % (i, k, s), s))
@@ -39,6 +53,7 @@ for b in sorted(glob.glob(os.path.join(real, '_pre_ff', 's??_??_????.mp4'))):
     if len(S) < 3: verdict = '无可验（露脸样本 %d）' % len(S)
     else:
         ok_r = float((S >= GOOD).mean()); verdict = '合格' if ok_r >= 0.8 and float(np.median(S)) >= SURE else ('待人工复核' if ok_r >= 0.8 else '不合格')
+    if wrong >= 2: verdict = '换错人（%d 处）' % wrong
     rows.append((tid, len(S), float(S.mean()) if len(S) else 0, float((S >= GOOD).mean()) if len(S) else 0, verdict))
     js[tid] = dict(samples=len(S), mean=round(rows[-1][2], 3), ok_ratio=round(rows[-1][3], 3), verdict=verdict)
     if crops and verdict != '合格':
