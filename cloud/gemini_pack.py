@@ -55,6 +55,7 @@ def lines_for(t, a, c):
     """本片段要说的台词：[(片段内起始秒, 说话人, 文本, 预计时长)]"""
     out = []; f0, f1 = c['frames']
     for fr, cid, spk, txt, emo in a['cues']:
+        if cid in t.get('offscreen', []): continue   # 画外的人说的（如画外笑声），不用画面里的人对口型
         dur = META[cid]['dur']; split = (t.get('line_split') or {}).get(cid)
         if split:   # 一句长台词按停顿拆到两个片段：时长按字数比例分
             pieces = [(split[0], split[1]), (split[2], split[3])]; total = sum(len(p[1]) for p in pieces)
@@ -78,25 +79,29 @@ def card(i, t, folder):
     L.append('- **必须保持**：%s' % t['keep'])
     for k, lab in (('prev_note', '衔接上一镜'), ('next_note', '衔接下一镜'), ('split_note', '分段衔接'), ('lipsync', '口型'), ('attach_note', '上传说明'), ('alt', '备选')):
         if t.get(k): L.append('- **%s**：%s' % (lab, t[k]))
-    # 第 1 步
-    if t['kf_mode'] == '重画' and (t.get('image_en') or t.get('end_en')):
-        base = t.get('image_base', 'kf'); refs = chars_in(t.get('image_en'), t.get('end_en'))
-        ups = ([{'kf': '01_当前首帧.png', 'grey': '03_白模首帧(构图和站位参考).png', 'prev': '07_前一镜末帧(%s).jpg' % a.get('prev')}[base]] if base != 'none' else []) + ['定妆照/%s_%s.jpg' % (CH[k]['name'], CH[k]['ref'][6:-4]) for k in refs]
-        for u in ups:
-            if not os.path.exists(os.path.join(folder, u)): warn.append('%s 第 1 步要上传的 %s 不在素材包里' % (t['id'], u))
+    # 第 1 步（避坑 71：参考图编辑常常「加人」而不是「换人」→ 每张图写死人数）
+    BASES = {'kf': '01_当前首帧.png', 'grey': '03_白模首帧(构图和站位参考).png', 'prev': '07_前一镜末帧(%s).jpg' % a.get('prev'), 'end': '02_当前尾帧.png'}
+    parts = t.get('image_parts') or ([{'label': '', 'base': t.get('image_base', 'kf'), 'people': t.get('people'), 'en': t['image_en']}] if t.get('image_en') else [])
+    if t.get('end_en'): parts.append({'label': 'END', 'base': 'kf', 'people': t.get('people'), 'en': t['end_en']})
+    if t.get('people') is None: warn.append('%s 没写画面人数 people' % t['id'])
+    if t['kf_mode'] == '重画' and parts:
         L.append('\n**第 1 步　改首帧图**：%s\n' % t['image'])
-        L.append('上传顺序（提示词里的「image 1、image 2……」按这个顺序）：' + '；'.join('image %d = `%s`' % (k + 1, u) for k, u in enumerate(ups)) + '\n')
-        for k, part in enumerate([x.strip() for x in t.get('image_en', '').split(' | ') if x.strip()]):
-            if ' | ' in t.get('image_en', ''): L.append('%s 首帧（单独生成一次，上传同样的图）：' % part[:1])
-            part = re.sub(r'^[AB]: ', '', part)
-            L.append('```text\n%s\nStyle: %s 16:9, at least 1344x768.\nAvoid: %s.\n```' % (expand(part), T['style_en'], T['avoid_en']))
-        if t.get('end_en'):
-            L.append('\n尾帧图（另出一张，底图同样是 image 1 = `01_当前首帧.png`）：\n')
-            L.append('```text\n%s\nStyle: %s 16:9.\nAvoid: %s.\n```' % (expand(t['end_en']), T['style_en'], T['avoid_en']))
-        L.append('\n交回：`%s_kf.png`%s%s\n' % (t['id'], '、`%s_kf_B.png`（B 段首帧）' % t['id'] if ' | B:' in t.get('image_en', '') else '', '、`%s_end.png`' % t['id'] if t.get('end_en') else ''))
+        for pt in parts:
+            refs = chars_in(pt['en']); ups = ([BASES[pt['base']]] if pt['base'] != 'none' else []) + ['定妆照/%s_%s.jpg' % (CH[k]['name'], CH[k]['ref'][6:-4]) for k in refs]
+            for u in ups:
+                if not os.path.exists(os.path.join(folder, u)): warn.append('%s 第 1 步要上传的 %s 不在素材包里' % (t['id'], u))
+            title = {'': '首帧', 'A': 'A 段首帧', 'B': 'B 段首帧', 'END': '尾帧（另出一张）'}[pt['label']]
+            L.append('%s — 上传顺序（提示词里的 image 1、image 2… 按这个顺序）：%s\n' % (title, '；'.join('image %d = `%s`' % (k + 1, u) for k, u in enumerate(ups))))
+            cnt = '\nPeople: exactly %d %s in the image; do not add anyone - only edit or replace the existing people.' % (pt['people'], 'person' if pt['people'] == 1 else 'people') if pt.get('people') else ''
+            L.append('```text\n%s%s\nStyle: %s 16:9, at least 1344x768.\nAvoid: %s.\n```' % (expand(pt['en']), cnt, T['style_en'], T['avoid_en']))
+        names = ['`%s_kf.png`' % t['id']] if any(p['label'] in ('', 'A') for p in parts) else []
+        names += ['`%s_kf_B.png`' % t['id']] if any(p['label'] == 'B' for p in parts) else []
+        names += ['`%s_end.png`' % t['id']] if t.get('end_en') else []
+        L.append('交回：%s%s\n' % ('、'.join(names), '（首帧沿用 `01_当前首帧.png`，只交尾帧）' if not any(p['label'] in ('', 'A') for p in parts) else ''))
     else:
         L.append('\n**第 1 步**：跳过，首帧直接用素材包里的 `01_当前首帧.png`。\n')
-    # 第 2 步
+    has_kf = any(p['label'] in ('', 'A') for p in parts) and t['kf_mode'] == '重画'
+    # 第 2 步（避坑 59：背景以首帧为准；避坑 74：移动镜头配尾帧）
     for c in clips:
         f0, f1 = c['frames']; sec = (f1 - f0 + 1) / 24; nm = c['name']
         for s, spk, txt, dur in lines_for(t, a, c):
@@ -104,12 +109,17 @@ def card(i, t, folder):
             if s + dur > min(sec, 8) + 0.05: warn.append('%s%s 台词「%s…」约 %.1f～%.1f 秒，超出片段 %.1f 秒/8 秒' % (t['id'], nm, txt[:8], s, s + dur, sec))
         for q in re.findall(r'"([^"]*[一-鿿][^"]*)"', c['video_en']):
             if not any(q == x[2] for x in lines_for(t, a, c)): warn.append('%s%s 提示词里的「%s」不是这一段该说的台词' % (t['id'], nm, q))
-        first = ('第 1 步验收通过的图' if t['kf_mode'] == '重画' and t.get('image_en') else '`01_当前首帧.png`') if c is clips[0] else '上一段视频的最后一帧'
-        if nm == 'B1': first = '第 1 步画的 B 图（`%s_kf_B.png`）' % t['id']
-        end = '；尾帧 = `%s_end.png`（工具支持首尾帧时上传；不支持就只用首帧，提示词已写明结尾画面）' % t['id'] if t.get('end_en') and len(clips) == 1 else ''
+        if re.search(r'face (clearly|fully) visible|eyes? (turn )?red', c['video_en']): warn.append('%s%s 视频提示词含禁用写法（避坑 121）' % (t['id'], nm))
+        first = ('第 1 步验收通过的图（`%s_kf.png`）' % t['id'] if has_kf else '`01_当前首帧.png`') if c is clips[0] else '上一段视频的最后一帧'
+        if nm == 'B1': first = '第 1 步的 B 段首帧（`%s_kf_B.png`）' % t['id']
+        end = ''
+        if len(clips) == 1 and t.get('end_en'): end = '；尾帧 = `%s_end.png`（工具支持首尾帧时上传；不支持就只用首帧，提示词已写明结尾画面）' % t['id']
+        if len(clips) == 1 and t.get('end_use') == 'current': end = '；尾帧 = `02_当前尾帧.png`（已核对可用；工具支持首尾帧时上传）'
         hold = '\nTiming: everything above happens within the first %.1f seconds; after that the people stay natural and still until the end.' % sec if sec < 7.6 else ''
+        cnt = '\nPeople: exactly %d %s throughout; nobody enters or leaves the frame.' % (t['people'], 'person' if t['people'] == 1 else 'people') if t.get('people') and nm not in ('A1',) else ''
+        keep = '\nConsistency: the location, lighting and everyone\'s hair, glasses and clothes stay exactly as in the first frame%s.' % (' and the end frame' if end else '')
         L.append('\n**第 2 步　图生视频%s**（%.1f 秒有效，生成 8 秒即可）：首帧 = %s%s\n' % (' · ' + nm + ' 段' if nm else '', sec, first, end))
-        L.append('```text\n%s%s\nStyle: %s 16:9, 24 fps.\nAvoid: %s.\n```' % (c['video_en'], hold, T['style_en'], T['avoid_en']))
+        L.append('```text\n%s%s%s%s\nStyle: %s 16:9, 24 fps.\nAvoid: %s.\n```' % (c['video_en'], hold, cnt, keep, T['style_en'], T['avoid_en']))
         L.append('交回：`%s%s.mp4`' % (t['id'], '_' + nm if nm else ''))
     return '\n'.join(L)
 
@@ -127,7 +137,7 @@ if __name__ == '__main__':
         for k, idx, lab in (('prev', -1, '07_前一镜末帧'), ('next', 0, '08_后一镜首帧')):
             if a.get(k) and clip_of(a[k]):
                 it = frames_of(clip_of(a[k]), [idx]); it and save(os.path.join(d, '%s(%s).jpg' % (lab, a[k])), it[0][1])
-        for k in chars_in(t.get('image_en'), t.get('end_en'), *[c['video_en'] for c in t['clips']]) or [c for c in a.get('chars') or [] if c in CH]:
+        for k in chars_in(t.get('image_en'), t.get('end_en'), *[p['en'] for p in t.get('image_parts') or []], *[c['video_en'] for c in t['clips']]) or [c for c in a.get('chars') or [] if c in CH]:
             shutil.copy(J('dist', 'cloud_pack', 'refs', CH[k]['ref']), os.path.join(d, '定妆照', '%s_%s.jpg' % (CH[k]['name'], CH[k]['ref'][6:-4])))
         for k in a.get('chars') or []:   # 本镜出场角色的定妆照都放进去（视频阶段也可当参考）
             if k in CH: shutil.copy(J('dist', 'cloud_pack', 'refs', CH[k]['ref']), os.path.join(d, '定妆照', '%s_%s.jpg' % (CH[k]['name'], CH[k]['ref'][6:-4])))

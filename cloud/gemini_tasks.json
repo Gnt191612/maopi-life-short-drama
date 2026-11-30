@@ -29,7 +29,7 @@
   "mom": {
    "name": "林母",
    "ref": "canon_mom.jpg",
-   "en": "Lin's mother, a Chinese woman in her late 40s, shoulder-length straight black hair, beige knit sweater, warm smile"
+   "en": "Lin's mother, a Chinese woman in her late 40s, chin-length voluminous wavy black hair, red lipstick, black V-neck top"
   },
   "classA": {
    "name": "同学甲",
@@ -68,7 +68,8 @@
    ],
    "camera": "固定（轻微手持感）",
    "keep": "全程只有 1 个人，一直躺着",
-   "next_note": "下一镜 s01_01_0054 林晓在同一张上铺半坐起身拿手机，结尾必须还躺在床上"
+   "next_note": "下一镜 s01_01_0054 林晓在同一张上铺半坐起身拿手机，结尾必须还躺在床上",
+   "people": 1
   },
   {
    "id": "s01_01_0054",
@@ -92,7 +93,8 @@
    ],
    "camera": "固定",
    "keep": "一直在床上；被子、床栏与上一镜一致",
-   "prev_note": "接上一镜 s01_01_0001 的同一张上铺（素材包 07_前一镜末帧）"
+   "prev_note": "接上一镜 s01_01_0001 的同一张上铺（素材包 07_前一镜末帧）",
+   "people": 1
   },
   {
    "id": "s01_01_0676",
@@ -116,7 +118,8 @@
    ],
    "camera": "缓慢推近",
    "keep": "牙刷始终在嘴里",
-   "alt": "如果试了两次都穿模，这一镜可以剪掉（3.4 秒、无台词），告诉 Claude 即可，不要继续花积分"
+   "alt": "如果试了两次都穿模，这一镜可以剪掉（3.4 秒、无台词），告诉 Claude 即可，不要继续花积分",
+   "people": 1
   },
   {
    "id": "s02_01_0606",
@@ -124,7 +127,7 @@
    "kf_mode": "沿用",
    "title": "图书馆：林晓走到窗边蹲下，举手机拍桌面「把纸抽拿走」",
    "user": "凭空变出了凳子 / 这一段空间漂移",
-   "problem": "跟拍时凳子凭空出现，空间也在漂。白模里他是蹲下拍，不坐凳子。",
+   "problem": "跟拍时窗前凭空多出一张小边桌，空间也在漂。首帧、尾帧都没问题，用首尾帧约束。",
    "count": "只有林晓 1 人",
    "image": "",
    "image_en": "",
@@ -135,11 +138,13 @@
       0,
       94
      ],
-     "video_en": "Shot: steady medium-wide shot, camera almost still, slightly following him.\nAction: the young man turns and walks two steps toward the bookshelves by the window, then CROUCHES DOWN low (squatting, no stool, no chair) and holds his phone up horizontally to frame the desk, frowning.\nDialogue: right from the start he murmurs in Mandarin: \"嗯……稍微有点乱，把纸抽拿走。\"\nSetting: bright modern Chinese university library reading room, tall bookshelves, big windows, daylight. No furniture appears or moves.\nAudio: his murmur, quiet library ambience."
+     "video_en": "Shot: steady medium-wide shot, camera almost still, slightly following him.\nAction: the young man turns and walks two steps toward the bookshelves by the window, then settles down low by the window exactly as in the end frame and holds his phone up to frame the desk, frowning. No new furniture appears.\nDialogue: right from the start he murmurs in Mandarin: \"嗯……稍微有点乱，把纸抽拿走。\"\nSetting: bright modern Chinese university library reading room, tall bookshelves, big windows, daylight. No furniture appears or moves.\nAudio: his murmur, quiet library ambience."
     }
    ],
    "camera": "基本固定，轻微跟随",
-   "keep": "没有凳子；家具位置不变"
+   "keep": "窗前不出现新家具；结尾和尾帧一致",
+   "people": 1,
+   "end_use": "current"
   },
   {
    "id": "s02_01_0852",
@@ -162,7 +167,8 @@
     }
    ],
    "camera": "轻微手持",
-   "keep": "窗帘不动；只看得到林晓一个人的脸"
+   "keep": "窗帘不动；只看得到林晓一个人的脸",
+   "people": 1
   },
   {
    "id": "s02_01_1116",
@@ -185,7 +191,8 @@
     }
    ],
    "camera": "轻微手持",
-   "keep": "窗帘不动"
+   "keep": "窗帘不动",
+   "people": 1
   },
   {
    "id": "s03_02_0001",
@@ -193,11 +200,11 @@
    "kf_mode": "重画",
    "title": "林母视频通话（口型必须对上，分 A/B 两段）",
    "user": "这段口型对不上；口型那段不允许改成画外音，必须由角色亲口说出来",
-   "problem": "原片林母侧脸、手机挡脸，嘴型和配音对不上；后半段背景换成另一个客厅。",
+   "problem": "原片林母侧脸、手机挡脸，嘴型和配音对不上；后半段背景换成另一个客厅。造型（卷发、黑 V 领）是对的，要保留——她在 s09_02_0001 也是这个造型。",
    "count": "只有林母 1 人",
-   "image": "重画首帧：视频通话画面（手机前置摄像头视角），林母正脸看镜头、胸部以上、脸被光照亮，画面里看不到手机；背景是家里客厅（沙发、全家福、绿植），白天。造型按定妆照：及肩直发、米色毛衣。",
-   "image_base": "none",
-   "image_en": "Create a front-camera video-call frame: {mom} looks straight into the camera with a warm smile, framed from the chest up, face fully visible and evenly lit; behind her a modest Chinese family living room in daytime (sofa, framed family photo, potted plant). The phone itself is not visible and nothing covers her face. Match image 1 for her face and hair.",
+   "image": "重画首帧：视频通话画面（手机前置摄像头视角），林母正脸看镜头、胸部以上，画面里看不到手机；背景是家里客厅（沙发、全家福、绿植），白天。造型和片中其他镜头一致（s09_02 她也出场）：齐下巴的蓬松卷发、红唇、黑色 V 领上衣；五官按定妆照。",
+   "image_base": "kf",
+   "image_en": "Use image 1 only as the reference for her hairstyle, clothes and the living room; create a NEW front-camera video-call frame: {mom} looks straight into the camera with a warm smile, framed from the chest up, softly and evenly lit; behind her the same modest family living room in daytime (sofa, framed family photo, potted plant). The phone itself is not visible and nothing covers her face. Use image 2 for her face.",
    "clips": [
     {
      "name": "A",
@@ -219,7 +226,8 @@
    "camera": "前置摄像头视角，轻微手持",
    "keep": "全程正脸、嘴巴可见；背景不换",
    "lipsync": "两句台词都要她用普通话亲口说。Claude 会把我们的配音对齐到视频里的说话节奏，并量嘴型与音量的相关系数（>0.4 才收）。",
-   "split_note": "B 段首帧 = A 段视频的最后一帧"
+   "split_note": "B 段首帧 = A 段视频的最后一帧",
+   "people": 1
   },
   {
    "id": "s04_00_0362",
@@ -244,7 +252,8 @@
    ],
    "camera": "缓慢横摇跟随",
    "keep": "全程室外；门始终关着",
-   "next_note": "下一镜 s04_00_0589 是他坐在石阶上打字的特写，背景要接上（室外、身后是图书馆外墙）"
+   "next_note": "下一镜 s04_00_0589 是他坐在石阶上打字的特写，背景要接上（室外、身后是图书馆外墙）",
+   "people": 1
   },
   {
    "id": "s04_00_0589",
@@ -267,7 +276,8 @@
     }
    ],
    "camera": "轻微手持",
-   "keep": "室外背景"
+   "keep": "室外背景",
+   "people": 1
   },
   {
    "id": "s05_01_0001",
@@ -291,7 +301,8 @@
    ],
    "camera": "缓慢推近",
    "keep": "身后始终是穿橄榄绿毛衣的周明远",
-   "next_note": "下一镜 s05_01_0068 林晓特写，背景里虚化的是周明远"
+   "next_note": "下一镜 s05_01_0068 林晓特写，背景里虚化的是周明远",
+   "people": 2
   },
   {
    "id": "s05_01_0727",
@@ -311,11 +322,12 @@
       0,
       225
      ],
-     "video_en": "Shot: wide shot; the camera slowly pans right to follow him.\nAction: from the group of students in the middle of the hall, the chubby young man in the dark grey hoodie turns away and walks quickly with his head down toward the open door on the right-hand wall, reaching the doorway at the end; the other students stay where they are.\nSetting: large Chinese university canteen with rows of white tables and red stools.\nAudio: canteen ambience, footsteps."
+     "video_en": "Shot: wide shot; the camera slowly pans right to follow him.\nAction: from a small group in the middle of the hall (a slim young man with fluffy hair in an olive-green sweater, and a young woman with a ponytail in a beige sweater), the chubby young man in the dark grey hoodie turns away and walks quickly with his head down toward the open door on the right-hand wall, reaching the doorway at the end; the other two stay where they are.\nSetting: large Chinese university canteen with rows of white tables and red stools.\nAudio: canteen ambience, footsteps."
     }
    ],
    "camera": "全景，缓慢向右摇",
-   "keep": "门必须存在；其他人不动"
+   "keep": "门必须存在；其他人不动",
+   "people": 3
   },
   {
    "id": "s06_01_0178",
@@ -338,7 +350,9 @@
     }
    ],
    "camera": "缓慢小幅移动",
-   "keep": "林晓发型、陈瑶眼镜全程一致"
+   "keep": "林晓发型、陈瑶眼镜全程一致",
+   "people": 2,
+   "end_use": "current"
   },
   {
    "id": "s06_01_0446",
@@ -361,7 +375,8 @@
     }
    ],
    "camera": "轻微手持",
-   "keep": "短碎发；男生脸型"
+   "keep": "短碎发；男生脸型",
+   "people": 1
   },
   {
    "id": "s06_01_0790",
@@ -384,7 +399,9 @@
     }
    ],
    "camera": "缓慢移动",
-   "keep": "白衬衫干净；眼镜不消失"
+   "keep": "白衬衫干净；眼镜不消失",
+   "people": 2,
+   "end_use": "current"
   },
   {
    "id": "s07_06_0848",
@@ -407,7 +424,9 @@
     }
    ],
    "camera": "基本固定，极轻微移动",
-   "keep": "两人衣服不对调；背景不跳"
+   "keep": "两人衣服不对调；背景不跳",
+   "people": 2,
+   "end_use": "current"
   },
   {
    "id": "s08_01_0001",
@@ -426,7 +445,7 @@
       0,
       101
      ],
-     "video_en": "Shot: very slow push-in.\nAction: the teacher talks warmly to the seated students with open hand gestures, looking from one to another and blinking naturally; the students listen.\nDialogue: from about 0.3s the teacher says in Mandarin: \"最近年级群挺热闹的。今天没有讲座，没有点名。\"\nAudio: his voice, quiet room tone."
+     "video_en": "Shot: very slow push-in.\nAction: the teacher talks warmly to the seated students with open hand gestures, looking from one to another and blinking naturally; the seated students listen: from left to right a young woman with a ponytail in a beige sweater, a young man in a navy T-shirt, a slim young man in an olive-green sweater, a slim young man with glasses in a white shirt, and a chubby young man in a dark grey hoodie.\nDialogue: from about 0.3s the teacher says in Mandarin: \"最近年级群挺热闹的。今天没有讲座，没有点名。\"\nAudio: his voice, quiet room tone."
     },
     {
      "name": "B",
@@ -447,7 +466,8 @@
      "B",
      "大家来聊聊，你们朋友圈里，绝对没发过的事情。谁先来？"
     ]
-   }
+   },
+   "people": 6
   },
   {
    "id": "s08_01_0226",
@@ -470,7 +490,8 @@
     }
    ],
    "camera": "几乎不动",
-   "keep": "三人位置和外形不变"
+   "keep": "三人位置和外形不变",
+   "people": 4
   },
   {
    "id": "s08_01_0288",
@@ -480,8 +501,7 @@
    "user": "眼神空洞迟钝 / 脸部模糊和林晓渲染的我不认识 / 这个片段的人物更是根本认不出来",
    "problem": "前段王老师眼神发直；后段林晓长络腮胡、陈瑶黑粗框眼镜、陈瑶坐到右边（白模里后段只有林晓和王老师）。",
    "count": "A 段开头：王老师近景，背景左边坐着陈瑶；拉开后及 B 段：左 林晓（坐着）、中 王老师（坐着），右边一把空椅子",
-   "image": "出两张首帧：A＝以当前首帧为底图，王老师眼神有神、正在拉椅子坐下，背景左侧坐着陈瑶（细边圆框眼镜）；B＝两人中景：黑板前，左边林晓坐着（不留胡子），中间王老师坐着，右边一把空椅子，没有别人。",
-   "image_en": "A: Edit image 1. Keep the room and framing. {wang} is pulling a chair over to sit down in the circle, face clearly visible, eyes alive and warm; behind him on the left sits {chen}. | B: Create a medium two-shot in front of the green chalkboard of the same room: on the left {lin} sits on a chair (clean-shaven, no beard); in the centre {wang} sits on a chair; on the right an empty wooden chair. Nobody else.",
+   "image": "出两张首帧：A＝以 01_当前首帧 为底图，王老师眼神有神、正在拉椅子坐下，背景左侧坐着陈瑶（细边圆框眼镜）；B＝以 02_当前尾帧 为底图（已核对：林晓坐左、老师坐中、右边空椅子），只按定妆照修正两人长相，确认林晓没有胡子。",
    "clips": [
     {
      "name": "A1",
@@ -532,7 +552,22 @@
      "B2",
      "好在上周复查，是良性的。"
     ]
-   }
+   },
+   "people": 3,
+   "image_parts": [
+    {
+     "label": "A",
+     "base": "kf",
+     "people": 3,
+     "en": "Edit image 1. Keep the room and framing. {wang} is pulling a chair over to sit down in the circle, eyes alive and warm, looking at the students; behind him on the left sits {chen}; at the right edge only part of a dark grey hoodie is visible."
+    },
+    {
+     "label": "B",
+     "base": "end",
+     "people": 2,
+     "en": "Edit image 1. Keep the room, the chalkboard, the chairs and the framing exactly. Only make the two people match the reference images: on the left {lin} sitting on a chair (clean-shaven, no beard); in the centre {wang} sitting on a chair. The chair on the right stays empty."
+    }
+   ]
   },
   {
    "id": "s08_01_2274",
@@ -542,9 +577,8 @@
    "user": "前后人物背景出现了不一致的地方",
    "problem": "同一镜头里背景一直在变（门出现又消失、海报黑板换位、新旧背景叠影），林晓从坐着突变成站着；陈瑶前半段没戴眼镜。",
    "count": "林晓 + 左边站着的陈瑶（右边缘露出王老师的肩，浅蓝衬衫）",
-   "image": "首帧以当前首帧为底图（构图对：陈瑶站左，林晓坐中，红海报在林晓身后，黑板在右），只确认陈瑶戴细边金色圆框眼镜。再画尾帧：同一背景，林晓已经站起来、抓着卫衣下摆说话，陈瑶仍站在左边。",
+   "image": "首帧以当前首帧为底图（构图对：陈瑶站左，林晓坐中，红海报在林晓身后，黑板在右），只确认陈瑶戴细边金色圆框眼镜、林晓长相按定妆照。尾帧直接用 02_当前尾帧.png（已核对：背景、站位、眼镜都对），不用重画。",
    "image_en": "Edit image 1 only where needed: the standing young man on the left is {chen}, wearing thin gold round glasses; the seated young man is {lin}. Keep the composition, the red poster behind him and the green chalkboard on the right. Use the reference images for faces.",
-   "end_en": "Edit image 1 into the END of the same shot, same framing and same background (red poster behind him, green chalkboard on the right, no door): {lin} is now standing up from his chair, gripping the hem of his hoodie, speaking nervously; {chen} still stands on the left with glasses; the teacher's light-blue shoulder at the right edge.",
    "clips": [
     {
      "name": "",
@@ -556,7 +590,9 @@
     }
    ],
    "camera": "固定",
-   "keep": "背景不变、没有门；陈瑶全程戴眼镜"
+   "keep": "背景不变、没有门；陈瑶全程戴眼镜",
+   "people": 3,
+   "end_use": "current"
   },
   {
    "id": "s09_01_0442",
@@ -580,7 +616,8 @@
    ],
    "camera": "轻微手持",
    "keep": "男生、短碎发",
-   "attach_note": "视频这一步如工具支持参考图，请把林晓定妆照一起上传，防止转头后长相跑偏"
+   "attach_note": "视频这一步如工具支持参考图，请把林晓定妆照一起上传，防止转头后长相跑偏",
+   "people": 1
   },
   {
    "id": "s09_01_1019",
@@ -604,7 +641,8 @@
     }
    ],
    "camera": "轻微手持",
-   "keep": "手机一直贴耳；背景与上一镜一致；没有多余的手"
+   "keep": "手机一直贴耳；背景与上一镜一致；没有多余的手",
+   "people": 1
   },
   {
    "id": "s10_00_0860",
@@ -637,21 +675,138 @@
    ],
    "camera": "平缓跟随",
    "keep": "三人衣着不变；草坪有陈设和远处路人",
-   "split_note": "B 段首帧 = A 段视频的最后一帧"
+   "split_note": "B 段首帧 = A 段视频的最后一帧",
+   "people": 3
+  },
+  {
+   "id": "s06_01_0260",
+   "pri": 2,
+   "kf_mode": "重画",
+   "people": 2,
+   "end_use": "current",
+   "title": "宿舍黄昏：陈瑶走过来拉椅子坐下安慰「别看了……」",
+   "user": "（同场 s06_01_0178 / 0446 用户报过「林晓的头型不对」；这一镜是全片发型普查时发现的同类问题）",
+   "problem": "林晓又是厚刘海锅盖头，夹在 0178 和 0446 中间，不一起修会前后不一致；首帧里陈瑶的眼镜看不清。现有尾帧是对的（陈瑶戴眼镜坐下）。",
+   "count": "正好 2 人：陈瑶（主体），林晓在画面右侧（趴在桌上，结尾只露一部分）",
+   "image": "以当前首帧为底图，只改：陈瑶戴细边金色圆框眼镜；右边林晓的头发改成定妆照的短碎发。尾帧直接用 02_当前尾帧.png。",
+   "image_en": "Edit image 1. Keep the dorm, the bunk beds, the warm lamp light and the framing. Change only: the young man in the white shirt is {chen}; the young man slumped on the right is {lin} (short textured fringe, not a bowl cut). Use the reference images for faces.",
+   "clips": [
+    {
+     "name": "",
+     "frames": [
+      0,
+      185
+     ],
+     "video_en": "Shot: medium shot, the camera moves only slightly with him.\nAction: the slim young man in the white shirt and glasses walks past the bunk bed, pulls a chair over and sits down facing the camera, leaning forward and looking gently at his roommate just off-screen to the right.\nDialogue: from about 0.3s, calm and gentle, in Mandarin: \"别看了。我已经帮你跟那几个起哄的人说过了，大家就是图个乐，过两天就没人记得了。\"\nSetting: Chinese university dorm at dusk, warm desk lamp.\nAudio: his voice, room tone."
+    }
+   ],
+   "camera": "小幅跟随（原来跟拍幅度 38.5，太大）",
+   "keep": "陈瑶全程戴眼镜；林晓短碎发",
+   "prev_note": "同场 0178 / 0446 也在重拍，三镜林晓发型要一致"
+  },
+  {
+   "id": "s08_01_0735",
+   "pri": 3,
+   "kf_mode": "重画",
+   "people": 3,
+   "title": "三人坐成一排一起笑（同学甲乙在画外笑）",
+   "user": "（同场 s08_01_0226 用户报过「脸部和头型渲染的不对劲」；这一镜同一组人、同样问题）",
+   "problem": "和 0226 同一组三人：陈瑶没戴眼镜，林晓头发偏厚。",
+   "count": "正好 3 人：左 周明远、中 陈瑶、右 林晓（同学甲、乙在画外，只有笑声）",
+   "image": "以当前首帧为底图，只改：中间陈瑶戴细边金色圆框眼镜；右边林晓发型、体型按定妆照；左边周明远按定妆照。",
+   "image_en": "Edit image 1. Keep the room and framing. Change only the three seated students to match the reference images, from left to right: {zhou}; {chen}; {lin}.",
+   "clips": [
+    {
+     "name": "",
+     "frames": [
+      0,
+      73
+     ],
+     "video_en": "Shot: almost static, very slight arc.\nAction: the three laugh together and relax; the slim young man in the olive-green sweater pats the arm of the young man next to him.\nAudio: warm laughter, including classmates laughing off-screen."
+    }
+   ],
+   "offscreen": [
+    "X01",
+    "X02"
+   ],
+   "camera": "几乎不动",
+   "keep": "三人位置和外形不变；陈瑶戴眼镜",
+   "prev_note": "和 0226 一起做，三人外形要一致"
+  },
+  {
+   "id": "s09_01_0685",
+   "pri": 3,
+   "kf_mode": "重画",
+   "people": 1,
+   "title": "宿舍夜：林晓看着手机评论红着眼睛笑（0.9 秒）",
+   "user": "（同场 s09_01_0442 用户报过「头型与人物形象不一致」；这一镜同样问题）",
+   "problem": "林晓厚刘海锅盖头、脸偏女性化。",
+   "count": "只有林晓 1 人",
+   "image": "以当前首帧为底图，只把头发改成定妆照的短碎发、脸型按定妆照（男生、圆脸）；暖色灯光、构图不变。",
+   "image_en": "Edit image 1. Keep the framing, the warm lamp light and his expression. Change only his hair and face to match the reference image of {lin}: a chubby young man with a round full face, short black hair with a short textured fringe (not a bowl cut).",
+   "clips": [
+    {
+     "name": "",
+     "frames": [
+      0,
+      21
+     ],
+     "video_en": "Shot: close-up, subtle handheld.\nAction: looking at his phone as comments pop up, his eyes are a little wet but he smiles.\nAudio: room tone."
+    }
+   ],
+   "camera": "轻微手持",
+   "keep": "男生、短碎发",
+   "alt": "只有 0.9 秒，积分紧张可以跳过（Claude 会在本地用别的办法处理）"
   }
  ],
  "conditional": [
   {
+   "id": "s01_01_0411",
+   "note": "0:19 林晓爬下梯子（用户：「脸一直在飘」）。转身镜头，正脸只露约 1 秒；本轮换脸审查不合格（换上的脸认不出）。等侧脸还原和新成片复核：仍飘/认不出就加入"
+  },
+  {
+   "id": "s02_01_0221",
+   "note": "1:18 图书馆穿过阅览室（用户：「人脸渲染失败」）。生成时脸就糊，换脸找不到脸。新成片复核仍糊就加入（跟拍 44.7，要配尾帧）"
+  },
+  {
+   "id": "s03_01_0001",
+   "note": "2:01 躺床举手机（用户：「这个林晓我不认识」）。仰躺、脸朝上，换脸审查无可验正脸。新成片复核仍不像就加入"
+  },
+  {
+   "id": "s03_01_0152",
+   "note": "2:07 同上"
+  },
+  {
+   "id": "s03_01_0181",
+   "note": "2:08 躺床看到通知坐起来（用户：「人脸替换失败」）。本轮审查不合格（55% 达标）。等新成片复核"
+  },
+  {
+   "id": "s03_01_0244",
+   "note": "2:11 书桌前叹气、接视频电话（用户：「只成功了一帧，同时人脸抽动」）。侧脸为主，侧脸还原后看还抽不抽"
+  },
+  {
+   "id": "s05_01_0440",
+   "note": "3:24 同学甲端餐盘走来（用户：「脸部模糊」）。本轮审查不合格（相似度 0.39）。新成片复核仍糊就加入（跟拍 35.5，要配尾帧）"
+  },
+  {
+   "id": "s01_01_0577",
+   "note": "0:26 陈瑶在远处书桌前（用户：「这段换脸也是失败的」）。人小，发型普查疑似没戴眼镜。多人镜头正在用新规则重换，复核后决定"
+  },
+  {
+   "id": "s02_01_0701",
+   "note": "1:38 陈瑶抬头看窗边（修改清单第 8 条后半：背景书架、地面和上一镜 0606 对不上）。0606 重拍后再对比，接不上再加入"
+  },
+  {
    "id": "s10_00_0001",
-   "note": "9:14 草坪远景三人：等本地换脸和审查结果，仍认不出再加入"
+   "note": "9:14 草坪远景三人（用户：「人物形象出现严重问题」）。等换脸审查"
   },
   {
    "id": "s10_00_0502",
-   "note": "9:35 三人自拍合影：同上"
+   "note": "9:35 三人自拍合影（用户：「人物形象出现严重不符」）。等换脸审查"
   },
   {
    "id": "s04_00_0001",
-   "note": "2:37 图书馆外广场远景：人太小认不出，可选（机位推近重拍）"
+   "note": "2:37 图书馆外广场远景（用户：「这个认不出是林晓」）。人太小，可选（机位推近重拍）"
   }
  ]
 }
