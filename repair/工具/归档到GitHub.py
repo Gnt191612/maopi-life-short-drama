@@ -15,9 +15,12 @@ os.makedirs(TMP, exist_ok=True); os.makedirs(REC, exist_ok=True)
 env = {k: v for k, v in os.environ.items() if k.upper() not in ('HTTPS_PROXY', 'HTTP_PROXY')}   # 实测直连 1.17 MB/s，走代理 0.63 MB/s；失败重试时再改走代理
 env_proxy = dict(env, HTTPS_PROXY='http://127.0.0.1:7897')
 
-def gh(*a, check=True):
+def gh(*a, check=True, timeout=600):
     for i in range(4):
-        r = subprocess.run([sys.executable, G, *a], capture_output=True, text=True, encoding='utf-8', errors='replace', env=env if i % 2 == 0 else env_proxy)
+        try:   # 超时（卡住）按失败处理，下一次换代理/直连重试
+            r = subprocess.run([sys.executable, G, *a], capture_output=True, text=True, encoding='utf-8', errors='replace', env=env if i % 2 == 0 else env_proxy, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            print('  gh 超时（%d 秒），重试 %d' % (timeout, i + 1), flush=True); continue
         if r.returncode == 0 or not check: return r
         print('  gh 失败重试 %d：%s' % (i + 1, (r.stderr or r.stdout)[-300:]), flush=True); time.sleep(10 * (i + 1))
     raise RuntimeError('gh %s 失败' % ' '.join(a[:3]))
@@ -85,7 +88,7 @@ def run(ver, keep=False, name=None, only=None):
     if gh('release', 'view', tag, '--repo', REPO, check=False).returncode != 0:
         gh('release', 'create', tag, '--repo', REPO, '--title', '旧版本归档 %s' % ver, '--notes', notes, '--latest=false')
     for p in parts + [{'path': mp, 'name': os.path.basename(mp)}]:
-        t1 = time.time(); gh('release', 'upload', tag, p['path'], '--repo', REPO, '--clobber')
+        t1 = time.time(); gh('release', 'upload', tag, p['path'], '--repo', REPO, '--clobber', timeout=300 + os.path.getsize(p['path']) // (100 * 1024))   # 按最低 100 KB/s 估超时
         sz = os.path.getsize(p['path']); print('  上传 %s %.2f GB，%.1f 分钟（%.2f MB/s）' % (p['name'], sz / 2**30, (time.time() - t1) / 60, sz / 2**20 / max(1, time.time() - t1)), flush=True)
     expect = {p['name']: (p['size'], p['sha256']) for p in parts}; expect[os.path.basename(mp)] = (os.path.getsize(mp), sha256(mp))
     err = verify(tag, expect)

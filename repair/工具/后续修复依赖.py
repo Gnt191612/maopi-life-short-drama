@@ -13,7 +13,8 @@
 import os, re, sys, json
 ROOT = r'E:\短剧修复'
 SMALL = {'.py', '.ps1', '.json', '.csv', '.txt', '.md', '.html', '.htm', '.bat', '.cfg', '.ini', '.yaml', '.yml', '.srt', '.ass', '.log'}
-a = sys.argv[1:]; latest = a[a.index('--latest') + 1:] if '--latest' in a else ['V28', 'V29', 'V30', 'V31']
+a = sys.argv[1:]; # 默认：V28 及以后的版本都算「最新」，全部保留（新建的版本自动受保护）
+latest = a[a.index('--latest') + 1:] if '--latest' in a else sorted(v for v in os.listdir(ROOT) if re.fullmatch(r'V\d\d', v) and int(v[1:]) >= 28)
 latest = [x for x in latest if not x.startswith('--')]
 out = a[a.index('--out') + 1] if '--out' in a else os.path.join(ROOT, '工具', '可删清单.json')
 norm = lambda p: os.path.normcase(os.path.normpath(p.replace('/', '\\')))

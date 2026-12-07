@@ -16,7 +16,8 @@ def fetch(tag, name, out, size=None):
     url = 'https://github.com/%s/releases/download/%s/%s' % (REPO, tag, name)
     for i in range(30):
         if size and os.path.exists(out) and os.path.getsize(out) >= size: return
-        args = ['curl.exe', '-sL', '--noproxy', '*', '-C', '-', '--retry', '3', '--connect-timeout', '20', '-o', out, url]
+        # 卡住（30 秒低于 20 KB/s）就断开重连，靠 -C - 续传
+        args = ['curl.exe', '-sL', '--noproxy', '*', '-C', '-', '--retry', '3', '--connect-timeout', '20', '--speed-limit', '20000', '--speed-time', '30', '-o', out, url]
         if i % 3 == 2: args[2:4] = ['-x', 'http://127.0.0.1:7897']   # 直连不通时隔几次换代理试
         subprocess.run(args)
         if not size and os.path.exists(out) and os.path.getsize(out) > 0: return
