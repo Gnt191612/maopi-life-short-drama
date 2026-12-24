@@ -48,8 +48,9 @@ for kind, ids in CFG.get('grade', {}).items():
     for tid in ids:
         bk, fs = frames(tid)
         if not fs: continue
+        live_text = CFG.get('phone_mode') != 'still' and tid in CFG.get('phone', [])
         for f in fs:
-            src = cv2.imread(f) if tid in CFG.get('phone', []) else cv2.imread(os.path.join(bk, os.path.basename(f)))   # 手机镜头先贴字再调色
+            src = cv2.imread(f if live_text else os.path.join(bk, os.path.basename(f)))
             cv2.imwrite(f, grade(src, kind))
         done.append(tid + '（%s调色）' % ('冷蓝' if kind == 'cold' else '暖金'))
 # ---- 按场景统一调色（11-27 用户：同一场戏连在一起要看得出是同一场景同一时间）----
@@ -64,11 +65,15 @@ def mean_lab(tid):
     return np.mean([cv2.cvtColor(cv2.imread(os.path.join(bk, os.path.basename(f))), cv2.COLOR_BGR2LAB).reshape(-1, 3).astype(np.float32).mean(0) for f in pick], axis=0)
 nm = 0
 for seg, ids in segs.items():
-    if len(ids) < 2: continue
+    if len(ids) < 2 and not set(ids).intersection(CFG.get('eye_desat', [])): continue
     means = {t: mean_lab(t) for t in ids}; target = np.median(np.array(list(means.values())), axis=0)
     for t in ids:
         shift = (target - means[t]) * 0.6
-        if np.abs(shift).max() < 2: continue   # 差得很少就不动
+        if np.abs(shift).max() < 2:
+            if t in CFG.get('eye_desat', []):   # 下游每次都修眼白，先恢复未降饱和的底图
+                bk, fs = frames(t)
+                for f in fs: shutil.copyfile(os.path.join(bk, os.path.basename(f)), f)
+            continue
         bk, fs = frames(t)
         for f in fs:
             src = cv2.imread(os.path.join(bk, os.path.basename(f)))   # 从备份原帧算（参与调色的镜头没有别的修正），重复运行不会叠加

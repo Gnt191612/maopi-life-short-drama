@@ -63,3 +63,6 @@ cloud/looks_gen.json
 assets/intro/green_v/
 assets/intro/voice/
 mascot/claude_girl/voice/candidates/
+
+# 结项视频成果包（1.01 GB，超过 Git 单文件上限；以 Release 附件发布）
+结项材料/*.zip

@@ -30,8 +30,9 @@ try {
     }
     Step '调色/贴字（postfix_apply，可重复跑）'
     & python cloud\postfix_apply.py $real
-    $eye = @(& python -c "import json;print(' '.join(json.load(open(r'cloud\postfix_text.json',encoding='utf-8')).get('eye_desat',[])))" ).Split(' ') | Where-Object { $_ -and ($changed -contains $_) }
-    if ($eye.Count) { Step "眼睛降饱和：$($eye -join ',')"; & python cloud\eye_fix.py $real @eye }
+    Step '按镜头清单修正调色后的眼白'
+    & python cloud\eye_fix.py $real
+    if ($LASTEXITCODE -ne 0) { throw '眼睛修复失败，已停止合成' }
     Step '合成正片（run_all --previs-only）'
     $env:V11_PREVIEW = '1'
     & python cloud\realign.py $Result

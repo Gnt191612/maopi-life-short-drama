@@ -91,7 +91,7 @@ EN.update({
     's02_01_0221': 'wide shot of the library reading room: the chubby young man in the dark grey hoodie walks quickly across the room toward the bright window seats on the far side, glancing at the light; the slim young man with round glasses in a white shirt stays seated at a table in the background',
     's03_01_0181': 'medium shot: the chubby young man in the dark grey hoodie lies on his bed looking at his phone; a notification appears, his smile freezes, and he slowly sits up on the edge of the bed staring at the screen, his face turning pale',
     's03_03_0167': 'medium shot from behind at his desk under the loft bed: the chubby young man in the dark grey hoodie ends the video call and lowers the phone, his shoulders slump, he leans forward and props his head in his hand',
-    's04_00_0362': 'medium shot at the closed glass doors of the library: the chubby young man in the dark grey hoodie sighs, turns away, walks to the stone steps and sits down, taking out his phone',
+    's04_00_0362': 'medium shot outside the locked library: the chubby young man in the dark grey hoodie sighs, turns and sits down on the sunlit exterior stone steps. The closed glass doors and stone facade remain behind him as he takes out his phone',
     's07_00_0469': 'medium close-up on the night track: the thin young man with fluffy curly hair in an olive green knit sweater has stopped walking and turned to face the chubby young man in the dark grey hoodie, recalling the past calmly with a faint self-mocking smile as he speaks; the chubby one stands facing him and listens',
     's08_01_2274': 'medium shot in the meeting room: the chubby young man in the dark grey hoodie stands up from his chair gripping the hem of his hoodie and starts speaking nervously, his voice a little shaky; the slim young man with round glasses in a white shirt stands beside him on the left',
     # —— 白模是手机屏幕特写，以前写成了人脸镜头（模型会往手机特写里画脸）——
@@ -212,7 +212,7 @@ EXTRA['s09_01_0121'] = dict(kf_hint='画面里是林晓一个人：体型明显�
 # —— 视频审查（11-27）：s01_01_0348 视频把首帧的光床板改成了盖被子、整个房间都换了（描述写了「躺在被子里」，首帧没有被子）→ 描述里「一直在场」的道具/状态必须是首帧里有的 ——
 EN.update({
     's01_01_0001': 'close-up on the top bunk: a smartphone beside the sleeping chubby young man lights up again and again with notifications; he lies asleep in a dark grey T-shirt, frowns and stirs a little',
-    's01_01_0054': 'medium close-up beside the top bunk bed: the chubby young man in the dark grey hoodie, half awake, reaches out for the glowing phone beside him and brings it to his face, squints at the screen, then his eyes light up, he grins smugly, speaks softly and swipes up with his thumb',
+    's01_01_0054': 'medium close-up on the same top bunk: half sitting up against the wall with a blanket across his legs, the chubby young man in a dark grey T-shirt picks up the glowing phone beside his pillow, squints, grins, speaks softly and swipes up. He stays in bed throughout',
     's01_01_0348': 'medium shot from above the top bunk: the chubby young man in the dark grey hoodie lies on his back on the bed holding his phone; his eyes suddenly go wide in shock and he starts to sit up, shouting',
     's01_01_0411': 'medium shot from behind and above: the chubby young man in the dark grey hoodie scrambles off the top bunk and climbs down the bunk ladder in a hurry, landing beside his desk',
     's01_01_0758': 'medium shot by the dorm door: the chubby young man in the dark grey hoodie puts down his toothbrush, rubs his face with a towel, forces a smile, then turns and walks past the camera into the room',
@@ -277,7 +277,9 @@ for _t in ('s08_01_0288', 's08_01_1461', 's08_01_2274'):   # 深度首尾差小�
     EXTRA.setdefault(_t, {}).update(end_frame=True)
 EXTRA.setdefault('s04_00_0001', {}).update(kf_hint_mid={'245': '这是真实拍摄的大学图书馆门口照片：体型偏胖、穿深灰色开襟连帽卫衣和牛仔裤的林晓背对镜头站在紧闭的玻璃门前，门上贴着一张白纸通知。左边是一棵真实的银杏树，金黄的叶子层次自然、树干粗糙，后面是真实的教学楼和蓝天白云。画面里只有他一个人。'}, kf_start_end=2)   # 接缝锚点第一版：左边的树是白模的卡通黄色团块
 EN['s08_01_2216'] = 'close-up, the same chubby young man looks down, holding back tears, his eyes glistening, takes a deep breath and grips the hem of his hoodie'   # 11-28：原描述「nose turning red」被画成小丑一样的红鼻头
-EXTRA.setdefault('s01_01_0054', {}).update(kf_hint='画面里只有林晓一个人，侧身站着低头看手机。他身后是同一间四人宿舍：深灰色金属的上床下桌床架，床都在上铺，下面是浅木色书桌和书架；浅灰白色墙面、浅灰地砖，清晨柔和的自然光，和宿舍其他镜头一样不太亮。')   # 11-28 用户：背景一眼不对——白模身后只有白墙，首帧编出贴地矮床和整面奶白柜子，亮度也偏高
+EXTRA.setdefault('s01_01_0054', {}).update(kf_hint='同一张宿舍上铺，只有林晓一人，短碎发、圆脸，穿上一镜的深灰色短袖，半坐在床上，背靠墙、被子盖腿，伸手拿枕边手机。前景看得见床栏，清晨光线与上一镜一致。')
+EXTRA.setdefault('s04_00_0362', {}).update(kf_hint_end='林晓坐在图书馆门外有阳光的石阶上，掏出手机。身后是紧闭的玻璃门和石质外墙，接下一镜的室外石阶。')
+EN['s08_01_1997'] = 'close-up, the chubby young man in the dark grey hoodie looks up in surprise, eyes glistening with tears, blinking as he takes in what he has heard'
 EXTRA.setdefault('s07_00_0054', {}).update(kf_hint='刚入夜的操场跑道远景，两个男生并肩朝镜头走来：左边是穿橄榄绿针织毛衣、卷发清瘦的周明远，右边是体型偏胖、穿深灰色开襟连帽卫衣的林晓。画面里只有这两个人。')   # 11-28 跳变检测：首帧把两人左右画反，视频第 92 帧被尾帧拉回时硬换位置（越轴）
 EN['s07_00_0054'] = 'wide shot, two young men walk slowly side by side along the edge of the red running track at night under the field lights, in silence, each keeping his side the whole time: on the left the thin one with fluffy slightly curly black hair in an olive green knit sweater, on the right the chubby one in the dark grey hoodie'   # 11-29：原描述左右写反（白模周明远在左），视频照文字把两人换位
 EXTRA.setdefault('s07_00_0054', {}).update(end_extras=0)   # 尾帧骨架多算了一个路人，提示词成了「一共 3 人」
